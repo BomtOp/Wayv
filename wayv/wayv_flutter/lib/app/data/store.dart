@@ -113,12 +113,17 @@ class BackupOutcome {
   final MatchResult? newMatch; // rider's new driver, when the driver cancelled
   final List<String> joinedNames; // standby riders who filled seats
   final Duration searchTime;
+
+  /// True when the server ran the backup flow (shared with every phone),
+  /// false for the on-device simulation.
+  final bool live;
   const BackupOutcome({
     required this.cancelledName,
     required this.driverCancelled,
     this.newMatch,
     this.joinedNames = const [],
     required this.searchTime,
+    this.live = false,
   });
 }
 
@@ -1032,6 +1037,7 @@ class AppStore extends ChangeNotifier {
         driverCancelled: true,
         newMatch: mine,
         searchTime: Duration(milliseconds: searchMs ?? 0),
+        live: true,
       );
       _refreshFare();
       _notice(Icons.sync_rounded, '${cancelledName.split(' ').first} cancelled',

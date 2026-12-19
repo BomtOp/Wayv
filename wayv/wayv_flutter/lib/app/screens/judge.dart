@@ -200,7 +200,7 @@ class _JudgeLiveScreenState extends State<JudgeLiveScreen> {
         .listen(
           (s) {
             if (s.group.stage == 'cancelled') {
-              unawaited(_follow());
+              unawaited(_follow(cancelledName: s.driver.name));
               return;
             }
             setState(() {
@@ -217,7 +217,7 @@ class _JudgeLiveScreenState extends State<JudgeLiveScreen> {
   }
 
   /// The ride was cancelled elsewhere (on stage): jump to the backup ride.
-  Future<void> _follow() async {
+  Future<void> _follow({required String cancelledName}) async {
     final c = _client;
     if (c == null) return;
     try {
@@ -226,7 +226,7 @@ class _JudgeLiveScreenState extends State<JudgeLiveScreen> {
       if (next.group.id != null && next.group.id != _rideId) {
         _rideId = next.group.id!;
         _outcome ??= api.BackupOutcomeDto(
-          cancelledName: _state?.driver.name ?? 'Driver',
+          cancelledName: cancelledName,
           driverCancelled: true,
           searchMs: 0,
           joinedNames: const [],

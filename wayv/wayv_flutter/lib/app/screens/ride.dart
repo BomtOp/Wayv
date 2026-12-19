@@ -696,7 +696,9 @@ class _BackupScreenState extends State<BackupScreen> {
                       style: WayvText.caption),
                 ]),
               ),
-              const WayvPill('Simulated', tone: PillTone.warning),
+              b.live
+                  ? const WayvPill('Live', icon: Icons.bolt_rounded, tone: PillTone.cyan)
+                  : const WayvPill('Simulated', tone: PillTone.warning),
             ]),
           ),
           const SizedBox(height: WayvSpace.md),
@@ -727,7 +729,7 @@ class _BackupScreenState extends State<BackupScreen> {
                       Expanded(
                         child: Text(
                           recovered
-                              ? 'Covered in ${b.searchTime.inMilliseconds} ms'
+                              ? (b.searchTime == Duration.zero ? 'Covered instantly' : 'Covered in ${b.searchTime.inMilliseconds} ms')
                               : 'No backup yet. We\'ll keep looking and notify you.',
                           style: WayvText.heading,
                         ),
