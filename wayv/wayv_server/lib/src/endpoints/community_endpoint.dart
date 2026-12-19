@@ -16,7 +16,8 @@ class CommunityEndpoint extends Endpoint {
       where: (t) => t.userKey.equals(userKey),
     );
     final slug = me?.communitySlug ?? 'northfield';
-    final community = await Community.db.findFirstRow(
+    final community =
+        await Community.db.findFirstRow(
           session,
           where: (t) => t.slug.equals(slug),
         ) ??
@@ -59,7 +60,8 @@ class CommunityEndpoint extends Endpoint {
         ? 1
         : counts.values.reduce((a, b) => a > b ? a : b);
     final areaDemand = <String, double>{
-      for (final e in counts.entries) e.key: (e.value / maxCount).clamp(0.0, 1.0),
+      for (final e in counts.entries)
+        e.key: (e.value / maxCount).clamp(0.0, 1.0),
     };
 
     final leaderboard = [

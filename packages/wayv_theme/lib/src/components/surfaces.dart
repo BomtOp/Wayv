@@ -48,7 +48,9 @@ class _WayvCardState extends State<WayvCard> {
       padding: widget.padding,
       transform: Matrix4.translationValues(depth - d, depth - d, 0),
       decoration: BoxDecoration(
-        color: widget.color ?? (widget.highlighted ? WayvColors.cyanSoft : WayvColors.card),
+        color:
+            widget.color ??
+            (widget.highlighted ? WayvColors.cyanSoft : WayvColors.card),
         borderRadius: WayvRadius.lgAll,
         border: Border.all(color: WayvColors.ink, width: WayvStroke.regular),
         boxShadow: [
@@ -60,7 +62,10 @@ class _WayvCardState extends State<WayvCard> {
       ),
       child: widget.child,
     );
-    final framed = Padding(padding: EdgeInsets.only(right: depth, bottom: depth), child: card);
+    final framed = Padding(
+      padding: EdgeInsets.only(right: depth, bottom: depth),
+      child: card,
+    );
     if (widget.onTap == null) return framed;
     return Semantics(
       button: true,
@@ -116,7 +121,12 @@ class WayvPill extends StatelessWidget {
   final IconData? icon;
   final PillTone tone;
 
-  const WayvPill(this.label, {super.key, this.icon, this.tone = PillTone.neutral});
+  const WayvPill(
+    this.label, {
+    super.key,
+    this.icon,
+    this.tone = PillTone.neutral,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -135,20 +145,23 @@ class WayvPill extends StatelessWidget {
         border: Border.all(color: WayvColors.ink, width: WayvStroke.thin),
         boxShadow: WayvShadows.small,
       ),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        if (icon != null) ...[
-          Icon(icon, size: 13, color: WayvColors.ink),
-          const SizedBox(width: WayvSpace.xxs),
-        ],
-        Flexible(
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: WayvText.caption.copyWith(color: WayvColors.ink),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(icon, size: 13, color: WayvColors.ink),
+            const SizedBox(width: WayvSpace.xxs),
+          ],
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: WayvText.caption.copyWith(color: WayvColors.ink),
+            ),
           ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 }
@@ -178,19 +191,28 @@ class MetricRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(label, style: emphasize ? WayvText.bodyStrong : WayvText.body),
-              if (detail != null) ...[
-                const SizedBox(height: 2),
-                Text(detail!, style: WayvText.caption),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: emphasize ? WayvText.bodyStrong : WayvText.body,
+                ),
+                if (detail != null) ...[
+                  const SizedBox(height: 2),
+                  Text(detail!, style: WayvText.caption),
+                ],
               ],
-            ]),
+            ),
           ),
           const SizedBox(width: WayvSpace.md),
           Text(
             value,
-            style: (emphasize ? WayvText.numberM : WayvText.numberS.copyWith(fontSize: 15))
-                .copyWith(color: valueColor ?? WayvColors.textPrimary),
+            style:
+                (emphasize
+                        ? WayvText.numberM
+                        : WayvText.numberS.copyWith(fontSize: 15))
+                    .copyWith(color: valueColor ?? WayvColors.textPrimary),
           ),
         ],
       ),
@@ -210,34 +232,42 @@ class SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(top: WayvSpace.xl, bottom: WayvSpace.sm),
-      child: Row(children: [
-        Transform.rotate(
-          angle: -0.02,
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(8, 3, 8, 2),
-            decoration: BoxDecoration(
-              color: WayvColors.lime,
-              border: Border.all(color: WayvColors.ink, width: WayvStroke.thin),
-              boxShadow: WayvShadows.small,
+      child: Row(
+        children: [
+          Transform.rotate(
+            angle: -0.02,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(8, 3, 8, 2),
+              decoration: BoxDecoration(
+                color: WayvColors.lime,
+                border: Border.all(
+                  color: WayvColors.ink,
+                  width: WayvStroke.thin,
+                ),
+                boxShadow: WayvShadows.small,
+              ),
+              child: Text(title.toUpperCase(), style: WayvText.overline),
             ),
-            child: Text(title.toUpperCase(), style: WayvText.overline),
           ),
-        ),
-        const Spacer(),
-        if (actionLabel != null && onAction != null)
-          GestureDetector(
-            onTap: onAction,
-            child: Padding(
-              padding: const EdgeInsets.all(WayvSpace.xxs),
-              child: Text(actionLabel!,
+          const Spacer(),
+          if (actionLabel != null && onAction != null)
+            GestureDetector(
+              onTap: onAction,
+              child: Padding(
+                padding: const EdgeInsets.all(WayvSpace.xxs),
+                child: Text(
+                  actionLabel!,
                   style: WayvText.caption.copyWith(
-                      color: WayvColors.ink,
-                      decoration: TextDecoration.underline,
-                      decorationColor: WayvColors.cyan,
-                      decorationThickness: 2.5)),
+                    color: WayvColors.ink,
+                    decoration: TextDecoration.underline,
+                    decorationColor: WayvColors.cyan,
+                    decorationThickness: 2.5,
+                  ),
+                ),
+              ),
             ),
-          ),
-      ]),
+        ],
+      ),
     );
   }
 }

@@ -13,14 +13,22 @@ import 'toy_figure.dart';
 class ComicLoop extends StatefulWidget {
   final Duration period;
   final Widget Function(BuildContext context, Animation<double> t) builder;
-  const ComicLoop({super.key, this.period = const Duration(milliseconds: 1800), required this.builder});
+  const ComicLoop({
+    super.key,
+    this.period = const Duration(milliseconds: 1800),
+    required this.builder,
+  });
 
   @override
   State<ComicLoop> createState() => _ComicLoopState();
 }
 
-class _ComicLoopState extends State<ComicLoop> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: widget.period);
+class _ComicLoopState extends State<ComicLoop>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: widget.period,
+  );
 
   @override
   void didChangeDependencies() {
@@ -47,7 +55,19 @@ class _ComicLoopState extends State<ComicLoop> with SingleTickerProviderStateMix
 // Doodles: hand-drawn marks with a "boiling line" wobble (redrawn 8 times a
 // second, like hand-animated cartoons) and an optional draw-on.
 
-enum DoodleKind { star, spark, squiggle, swirl, heart, bolt, cloud, arrow, plus, loop, zigzag }
+enum DoodleKind {
+  star,
+  spark,
+  squiggle,
+  swirl,
+  heart,
+  bolt,
+  cloud,
+  arrow,
+  plus,
+  loop,
+  zigzag,
+}
 
 class Doodle extends StatelessWidget {
   final DoodleKind kind;
@@ -58,7 +78,14 @@ class Doodle extends StatelessWidget {
   final Color? fill;
   final double rotation;
 
-  const Doodle(this.kind, {super.key, this.color = WayvColors.ink, this.size = 32, this.fill, this.rotation = 0});
+  const Doodle(
+    this.kind, {
+    super.key,
+    this.color = WayvColors.ink,
+    this.size = 32,
+    this.fill,
+    this.rotation = 0,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -67,7 +94,10 @@ class Doodle extends StatelessWidget {
       builder: (context, t) => Transform.rotate(
         angle: rotation,
         child: RepaintBoundary(
-          child: CustomPaint(size: Size.square(size), painter: DoodlePainter(kind, color, fill, t)),
+          child: CustomPaint(
+            size: Size.square(size),
+            painter: DoodlePainter(kind, color, fill, t),
+          ),
         ),
       ),
     );
@@ -81,7 +111,8 @@ class DoodlePainter extends CustomPainter {
   final Animation<double> anim;
   int _lastFrame = -1;
 
-  DoodlePainter(this.kind, this.color, this.fill, this.anim) : super(repaint: anim);
+  DoodlePainter(this.kind, this.color, this.fill, this.anim)
+    : super(repaint: anim);
 
   int get frame => (anim.value * 16).floor();
 
@@ -89,9 +120,10 @@ class DoodlePainter extends CustomPainter {
   void paint(Canvas canvas, Size s) {
     _lastFrame = frame;
     final rnd = math.Random(frame * 7919 + kind.index);
-    Offset j(double x, double y) =>
-        Offset(x * s.width + (rnd.nextDouble() - 0.5) * s.width * 0.04,
-            y * s.height + (rnd.nextDouble() - 0.5) * s.height * 0.04);
+    Offset j(double x, double y) => Offset(
+      x * s.width + (rnd.nextDouble() - 0.5) * s.width * 0.04,
+      y * s.height + (rnd.nextDouble() - 0.5) * s.height * 0.04,
+    );
     final stroke = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
@@ -139,14 +171,45 @@ class DoodlePainter extends CustomPainter {
         final bot = j(0.5, 0.88);
         p
           ..moveTo(top.dx, top.dy)
-          ..cubicTo(j(0.5, 0.05).dx, j(0.5, 0.05).dy, j(0.02, 0.1).dx, j(0.02, 0.1).dy, j(0.08, 0.42).dx,
-              j(0.08, 0.42).dy)
-          ..quadraticBezierTo(j(0.18, 0.66).dx, j(0.18, 0.66).dy, bot.dx, bot.dy)
-          ..quadraticBezierTo(j(0.82, 0.66).dx, j(0.82, 0.66).dy, j(0.92, 0.42).dx, j(0.92, 0.42).dy)
-          ..cubicTo(j(0.98, 0.1).dx, j(0.98, 0.1).dy, j(0.5, 0.05).dx, j(0.5, 0.05).dy, top.dx, top.dy);
+          ..cubicTo(
+            j(0.5, 0.05).dx,
+            j(0.5, 0.05).dy,
+            j(0.02, 0.1).dx,
+            j(0.02, 0.1).dy,
+            j(0.08, 0.42).dx,
+            j(0.08, 0.42).dy,
+          )
+          ..quadraticBezierTo(
+            j(0.18, 0.66).dx,
+            j(0.18, 0.66).dy,
+            bot.dx,
+            bot.dy,
+          )
+          ..quadraticBezierTo(
+            j(0.82, 0.66).dx,
+            j(0.82, 0.66).dy,
+            j(0.92, 0.42).dx,
+            j(0.92, 0.42).dy,
+          )
+          ..cubicTo(
+            j(0.98, 0.1).dx,
+            j(0.98, 0.1).dy,
+            j(0.5, 0.05).dx,
+            j(0.5, 0.05).dy,
+            top.dx,
+            top.dy,
+          );
         closed = true;
       case DoodleKind.bolt:
-        final pts = [j(0.58, 0.02), j(0.18, 0.56), j(0.46, 0.56), j(0.36, 0.98), j(0.82, 0.4), j(0.54, 0.4), j(0.66, 0.02)];
+        final pts = [
+          j(0.58, 0.02),
+          j(0.18, 0.56),
+          j(0.46, 0.56),
+          j(0.36, 0.98),
+          j(0.82, 0.4),
+          j(0.54, 0.4),
+          j(0.66, 0.02),
+        ];
         p.moveTo(pts.first.dx, pts.first.dy);
         for (final o in pts.skip(1)) {
           p.lineTo(o.dx, o.dy);
@@ -172,7 +235,10 @@ class DoodlePainter extends CustomPainter {
           ..lineTo(b.dx, b.dy)
           ..lineTo(h2.dx, h2.dy);
       case DoodleKind.plus:
-        final a = j(0.5, 0.1), b = j(0.5, 0.9), c = j(0.1, 0.5), d = j(0.9, 0.5);
+        final a = j(0.5, 0.1),
+            b = j(0.5, 0.9),
+            c = j(0.1, 0.5),
+            d = j(0.9, 0.5);
         p
           ..moveTo(a.dx, a.dy)
           ..lineTo(b.dx, b.dy)
@@ -181,8 +247,22 @@ class DoodlePainter extends CustomPainter {
       case DoodleKind.loop:
         final a = j(0.04, 0.7);
         p.moveTo(a.dx, a.dy);
-        p.cubicTo(j(0.4, 0.95).dx, j(0.4, 0.95).dy, j(0.7, 0.1).dx, j(0.7, 0.1).dy, j(0.45, 0.2).dx, j(0.45, 0.2).dy);
-        p.cubicTo(j(0.2, 0.3).dx, j(0.2, 0.3).dy, j(0.6, 0.9).dx, j(0.6, 0.9).dy, j(0.96, 0.6).dx, j(0.96, 0.6).dy);
+        p.cubicTo(
+          j(0.4, 0.95).dx,
+          j(0.4, 0.95).dy,
+          j(0.7, 0.1).dx,
+          j(0.7, 0.1).dy,
+          j(0.45, 0.2).dx,
+          j(0.45, 0.2).dy,
+        );
+        p.cubicTo(
+          j(0.2, 0.3).dx,
+          j(0.2, 0.3).dy,
+          j(0.6, 0.9).dx,
+          j(0.6, 0.9).dy,
+          j(0.96, 0.6).dx,
+          j(0.96, 0.6).dy,
+        );
       case DoodleKind.zigzag:
         final a = j(0.02, 0.6);
         p.moveTo(a.dx, a.dy);
@@ -197,7 +277,8 @@ class DoodlePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(DoodlePainter old) => old._lastFrame != frame || old.kind != kind;
+  bool shouldRepaint(DoodlePainter old) =>
+      old._lastFrame != frame || old.kind != kind;
 }
 
 // ---------------------------------------------------------------------------
@@ -224,7 +305,11 @@ class HalftonePainter extends CustomPainter {
     final reach = s.longestSide * 0.75;
     for (var y = 0.0; y < s.height + spacing; y += spacing) {
       final odd = ((y / spacing).round()).isOdd;
-      for (var x = odd ? spacing / 2 : 0.0; x < s.width + spacing; x += spacing) {
+      for (
+        var x = odd ? spacing / 2 : 0.0;
+        x < s.width + spacing;
+        x += spacing
+      ) {
         final d = (Offset(x, y) - f).distance / reach;
         final r = maxRadius * (1 - d);
         if (r > 0.4) canvas.drawCircle(Offset(x, y), r, p);
@@ -255,12 +340,18 @@ class ComicPaper extends StatelessWidget {
   Widget build(BuildContext context) {
     return ColoredBox(
       color: color,
-      child: Stack(children: [
-        Positioned.fill(
-          child: RepaintBoundary(child: CustomPaint(painter: HalftonePainter(color: dots, focus: focus))),
-        ),
-        Positioned.fill(child: child),
-      ]),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: RepaintBoundary(
+              child: CustomPaint(
+                painter: HalftonePainter(color: dots, focus: focus),
+              ),
+            ),
+          ),
+          Positioned.fill(child: child),
+        ],
+      ),
     );
   }
 }
@@ -274,16 +365,24 @@ class ComicBurst extends StatefulWidget {
   final Color color;
   final double size;
   final double rotation;
-  const ComicBurst(this.text,
-      {super.key, this.color = WayvColors.lime, this.size = 120, this.rotation = -0.12});
+  const ComicBurst(
+    this.text, {
+    super.key,
+    this.color = WayvColors.lime,
+    this.size = 120,
+    this.rotation = -0.12,
+  });
 
   @override
   State<ComicBurst> createState() => _ComicBurstState();
 }
 
-class _ComicBurstState extends State<ComicBurst> with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 700));
+class _ComicBurstState extends State<ComicBurst>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 700),
+  );
 
   @override
   void didChangeDependencies() {
@@ -316,12 +415,16 @@ class _ComicBurstState extends State<ComicBurst> with SingleTickerProviderStateM
               child: Padding(
                 padding: EdgeInsets.all(widget.size * 0.2),
                 child: FittedBox(
-                  child: Text(widget.text,
-                      textAlign: TextAlign.center,
-                      style: WayvText.displayM.copyWith(
-                        color: WayvColors.ink,
-                        shadows: const [Shadow(color: WayvColors.card, offset: Offset(2, 2))],
-                      )),
+                  child: Text(
+                    widget.text,
+                    textAlign: TextAlign.center,
+                    style: WayvText.displayM.copyWith(
+                      color: WayvColors.ink,
+                      shadows: const [
+                        Shadow(color: WayvColors.card, offset: Offset(2, 2)),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -347,15 +450,19 @@ class _BurstPainter extends CustomPainter {
       i == 0 ? p.moveTo(o.dx, o.dy) : p.lineTo(o.dx, o.dy);
     }
     p.close();
-    canvas.drawPath(p.shift(const Offset(4, 4)), Paint()..color = WayvColors.ink);
+    canvas.drawPath(
+      p.shift(const Offset(4, 4)),
+      Paint()..color = WayvColors.ink,
+    );
     canvas.drawPath(p, Paint()..color = color);
     canvas.drawPath(
-        p,
-        Paint()
-          ..color = WayvColors.ink
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 3
-          ..strokeJoin = StrokeJoin.round);
+      p,
+      Paint()
+        ..color = WayvColors.ink
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3
+        ..strokeJoin = StrokeJoin.round,
+    );
   }
 
   @override
@@ -404,7 +511,8 @@ class _BubblePainter extends CustomPainter {
       BubbleTail.none => Offset.zero & s,
       _ => Rect.fromLTRB(0, 0, s.width, s.height - 14),
     };
-    final p = Path()..addRRect(RRect.fromRectAndRadius(body, const Radius.circular(18)));
+    final p = Path()
+      ..addRRect(RRect.fromRectAndRadius(body, const Radius.circular(18)));
     final t = Path();
     switch (tail) {
       case BubbleTail.bottomLeft:
@@ -426,19 +534,24 @@ class _BubblePainter extends CustomPainter {
         break;
     }
     final shape = Path.combine(PathOperation.union, p, t..close());
-    canvas.drawPath(shape.shift(const Offset(3, 3)), Paint()..color = WayvColors.ink);
+    canvas.drawPath(
+      shape.shift(const Offset(3, 3)),
+      Paint()..color = WayvColors.ink,
+    );
     canvas.drawPath(shape, Paint()..color = color);
     canvas.drawPath(
-        shape,
-        Paint()
-          ..color = WayvColors.ink
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2.5
-          ..strokeJoin = StrokeJoin.round);
+      shape,
+      Paint()
+        ..color = WayvColors.ink
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5
+        ..strokeJoin = StrokeJoin.round,
+    );
   }
 
   @override
-  bool shouldRepaint(_BubblePainter old) => old.tail != tail || old.color != color;
+  bool shouldRepaint(_BubblePainter old) =>
+      old.tail != tail || old.color != color;
 }
 
 /// Lettering with a thick ink outline and drop shadow, for hero words.
@@ -447,26 +560,45 @@ class ComicTitle extends StatelessWidget {
   final TextStyle? style;
   final Color fill;
   final TextAlign align;
-  const ComicTitle(this.text, {super.key, this.style, this.fill = WayvColors.lime, this.align = TextAlign.start});
+  const ComicTitle(
+    this.text, {
+    super.key,
+    this.style,
+    this.fill = WayvColors.lime,
+    this.align = TextAlign.start,
+  });
 
   @override
   Widget build(BuildContext context) {
     final base = (style ?? WayvText.displayL);
-    return Stack(children: [
-      Transform.translate(
-        offset: const Offset(3, 4),
-        child: Text(text, textAlign: align, style: base.copyWith(color: WayvColors.ink)),
-      ),
-      Text(text,
+    return Stack(
+      children: [
+        Transform.translate(
+          offset: const Offset(3, 4),
+          child: Text(
+            text,
+            textAlign: align,
+            style: base.copyWith(color: WayvColors.ink),
+          ),
+        ),
+        Text(
+          text,
           textAlign: align,
           style: base.copyWith(
-              foreground: Paint()
-                ..style = PaintingStyle.stroke
-                ..strokeWidth = 5
-                ..strokeJoin = StrokeJoin.round
-                ..color = WayvColors.ink)),
-      Text(text, textAlign: align, style: base.copyWith(color: fill)),
-    ]);
+            foreground: Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 5
+              ..strokeJoin = StrokeJoin.round
+              ..color = WayvColors.ink,
+          ),
+        ),
+        Text(
+          text,
+          textAlign: align,
+          style: base.copyWith(color: fill),
+        ),
+      ],
+    );
   }
 }
 
@@ -475,18 +607,25 @@ class Wobble extends StatelessWidget {
   final Widget child;
   final double angle;
   final Duration period;
-  const Wobble({super.key, required this.child, this.angle = 0.05, this.period = const Duration(milliseconds: 1400)});
+  const Wobble({
+    super.key,
+    required this.child,
+    this.angle = 0.05,
+    this.period = const Duration(milliseconds: 1400),
+  });
 
   @override
   Widget build(BuildContext context) => ComicLoop(
-        period: period,
-        builder: (context, t) => AnimatedBuilder(
-          animation: t,
-          child: child,
-          builder: (context, child) =>
-              Transform.rotate(angle: math.sin(t.value * math.pi * 2) * angle, child: child),
-        ),
-      );
+    period: period,
+    builder: (context, t) => AnimatedBuilder(
+      animation: t,
+      child: child,
+      builder: (context, child) => Transform.rotate(
+        angle: math.sin(t.value * math.pi * 2) * angle,
+        child: child,
+      ),
+    ),
+  );
 }
 
 /// Floats its child up and down.
@@ -495,23 +634,26 @@ class Bob extends StatelessWidget {
   final double distance;
   final Duration period;
   final double phase;
-  const Bob(
-      {super.key,
-      required this.child,
-      this.distance = 6,
-      this.period = const Duration(milliseconds: 2200),
-      this.phase = 0});
+  const Bob({
+    super.key,
+    required this.child,
+    this.distance = 6,
+    this.period = const Duration(milliseconds: 2200),
+    this.phase = 0,
+  });
 
   @override
   Widget build(BuildContext context) => ComicLoop(
-        period: period,
-        builder: (context, t) => AnimatedBuilder(
-          animation: t,
-          child: child,
-          builder: (context, child) => Transform.translate(
-              offset: Offset(0, math.sin((t.value + phase) * math.pi * 2) * distance), child: child),
-        ),
-      );
+    period: period,
+    builder: (context, t) => AnimatedBuilder(
+      animation: t,
+      child: child,
+      builder: (context, child) => Transform.translate(
+        offset: Offset(0, math.sin((t.value + phase) * math.pi * 2) * distance),
+        child: child,
+      ),
+    ),
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -542,7 +684,12 @@ class ToyCar extends StatelessWidget {
       builder: (context, t) => RepaintBoundary(
         child: CustomPaint(
           size: Size(width, width * 0.62),
-          painter: _CarPainter(riders, color, moving ? t : const AlwaysStoppedAnimation(0), bike),
+          painter: _CarPainter(
+            riders,
+            color,
+            moving ? t : const AlwaysStoppedAnimation(0),
+            bike,
+          ),
         ),
       ),
     );
@@ -554,7 +701,8 @@ class _CarPainter extends CustomPainter {
   final Color color;
   final Animation<double> anim;
   final bool bike;
-  _CarPainter(this.riders, this.color, this.anim, this.bike) : super(repaint: anim);
+  _CarPainter(this.riders, this.color, this.anim, this.bike)
+    : super(repaint: anim);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -574,8 +722,10 @@ class _CarPainter extends CustomPainter {
 
     final bounce = math.sin(t * math.pi * 4).abs() * 2;
     // Ground shadow and speed lines.
-    canvas.drawOval(Rect.fromCenter(center: const Offset(82, 96), width: 140, height: 8),
-        Paint()..color = WayvColors.ink.withValues(alpha: 0.18));
+    canvas.drawOval(
+      Rect.fromCenter(center: const Offset(82, 96), width: 140, height: 8),
+      Paint()..color = WayvColors.ink.withValues(alpha: 0.18),
+    );
     if (t > 0) {
       final lines = Paint()
         ..color = WayvColors.ink
@@ -583,7 +733,11 @@ class _CarPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round;
       for (var i = 0; i < 3; i++) {
         final x = -4.0 - ((t * 3 + i * 0.33) % 1) * 10;
-        canvas.drawLine(Offset(x, 48.0 + i * 12), Offset(x - 14 + i * 3, 48.0 + i * 12), lines);
+        canvas.drawLine(
+          Offset(x, 48.0 + i * 12),
+          Offset(x - 14 + i * 3, 48.0 + i * 12),
+          lines,
+        );
       }
     }
 
@@ -596,7 +750,11 @@ class _CarPainter extends CustomPainter {
         ..strokeWidth = 2;
       for (var i = 0; i < 3; i++) {
         final aa = a + i * math.pi * 2 / 3;
-        canvas.drawLine(c, c + Offset(math.cos(aa), math.sin(aa)) * r * 0.5, spoke);
+        canvas.drawLine(
+          c,
+          c + Offset(math.cos(aa), math.sin(aa)) * r * 0.5,
+          spoke,
+        );
       }
     }
 
@@ -610,13 +768,28 @@ class _CarPainter extends CustomPainter {
         ..lineTo(126, 80)
         ..close();
       shape(body, color);
-      shape(Path()..addRRect(RRect.fromLTRBR(116, 30, 124, 66, const Radius.circular(3))), WayvColors.ink);
-      shape(Path()..addRRect(RRect.fromLTRBR(108, 26, 132, 34, const Radius.circular(4))), color);
+      shape(
+        Path()..addRRect(
+          RRect.fromLTRBR(116, 30, 124, 66, const Radius.circular(3)),
+        ),
+        WayvColors.ink,
+      );
+      shape(
+        Path()..addRRect(
+          RRect.fromLTRBR(108, 26, 132, 34, const Radius.circular(4)),
+        ),
+        color,
+      );
       if (riders.isNotEmpty) {
         canvas.save();
         canvas.translate(52, -12);
         canvas.scale(0.55);
-        drawToyBody(canvas, riders.first.copyWith(hair: ToyHair.helmet), ToyPose.idle, t * 0.2);
+        drawToyBody(
+          canvas,
+          riders.first.copyWith(hair: ToyHair.helmet),
+          ToyPose.idle,
+          t * 0.2,
+        );
         canvas.restore();
       }
       canvas.restore();
@@ -649,17 +822,31 @@ class _CarPainter extends CustomPainter {
     for (var i = 0; i < heads.length; i++) {
       final x = 64.0 + i * 20;
       final hb = math.sin((t + i * 0.3) * math.pi * 4) * 1.2;
-      drawToyHead(canvas, heads[i], Rect.fromLTWH(x - 9, 26 + hb, 18, 17), t: t);
+      drawToyHead(
+        canvas,
+        heads[i],
+        Rect.fromLTWH(x - 9, 26 + hb, 18, 17),
+        t: t,
+      );
     }
     canvas.restore();
     canvas.drawPath(win, ink);
     canvas.drawLine(const Offset(84, 22), const Offset(84, 44), ink);
     // Body.
-    final body = Path()..addRRect(RRect.fromLTRBR(14, 44, 154, 82, const Radius.circular(12)));
+    final body = Path()
+      ..addRRect(RRect.fromLTRBR(14, 44, 154, 82, const Radius.circular(12)));
     shape(body, color);
     canvas.drawLine(const Offset(84, 48), const Offset(84, 78), ink);
-    shape(Path()..addRRect(RRect.fromLTRBR(140, 52, 154, 62, const Radius.circular(3))), WayvColors.lime);
-    shape(Path()..addRRect(RRect.fromLTRBR(14, 52, 24, 62, const Radius.circular(3))), WayvColors.danger);
+    shape(
+      Path()
+        ..addRRect(RRect.fromLTRBR(140, 52, 154, 62, const Radius.circular(3))),
+      WayvColors.lime,
+    );
+    shape(
+      Path()
+        ..addRRect(RRect.fromLTRBR(14, 52, 24, 62, const Radius.circular(3))),
+      WayvColors.danger,
+    );
     canvas.drawLine(const Offset(92, 56), const Offset(102, 56), ink);
     canvas.restore();
     wheel(const Offset(44, 84), 14);
@@ -668,5 +855,6 @@ class _CarPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_CarPainter old) => old.riders != riders || old.color != color || old.bike != bike;
+  bool shouldRepaint(_CarPainter old) =>
+      old.riders != riders || old.color != color || old.bike != bike;
 }

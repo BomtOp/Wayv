@@ -22,20 +22,67 @@ const serverCampus = ServerPlace(
 );
 
 const serverPlaces = <ServerPlace>[
-  ServerPlace('jubilee', 'Jubilee Hills Checkpost', 'Jubilee Hills', GeoPoint(17.4286, 78.4128)),
-  ServerPlace('banjara', 'Banjara Hills Rd No. 12', 'Banjara Hills', GeoPoint(17.4126, 78.4398)),
-  ServerPlace('madhapur', 'Madhapur Cyber Towers', 'Madhapur', GeoPoint(17.4483, 78.3915)),
-  ServerPlace('begumpet', 'Panjagutta / Begumpet', 'Begumpet', GeoPoint(17.4375, 78.4482)),
-  ServerPlace('kondapur', 'Kondapur Junction', 'Kondapur', GeoPoint(17.4600, 78.3646)),
-  ServerPlace('gachibowli', 'Gachibowli Circle', 'Gachibowli', GeoPoint(17.4401, 78.3489)),
-  ServerPlace('kphb', 'Kukatpally KPHB Phase 1', 'Kukatpally', GeoPoint(17.4948, 78.3996)),
-  ServerPlace('miyapur', 'Miyapur X Roads', 'Miyapur', GeoPoint(17.4968, 78.3614)),
-  ServerPlace('findist', 'Financial District Waverock', 'Financial District', GeoPoint(17.4193, 78.3404)),
+  ServerPlace(
+    'jubilee',
+    'Jubilee Hills Checkpost',
+    'Jubilee Hills',
+    GeoPoint(17.4286, 78.4128),
+  ),
+  ServerPlace(
+    'banjara',
+    'Banjara Hills Rd No. 12',
+    'Banjara Hills',
+    GeoPoint(17.4126, 78.4398),
+  ),
+  ServerPlace(
+    'madhapur',
+    'Madhapur Cyber Towers',
+    'Madhapur',
+    GeoPoint(17.4483, 78.3915),
+  ),
+  ServerPlace(
+    'begumpet',
+    'Panjagutta / Begumpet',
+    'Begumpet',
+    GeoPoint(17.4375, 78.4482),
+  ),
+  ServerPlace(
+    'kondapur',
+    'Kondapur Junction',
+    'Kondapur',
+    GeoPoint(17.4600, 78.3646),
+  ),
+  ServerPlace(
+    'gachibowli',
+    'Gachibowli Circle',
+    'Gachibowli',
+    GeoPoint(17.4401, 78.3489),
+  ),
+  ServerPlace(
+    'kphb',
+    'Kukatpally KPHB Phase 1',
+    'Kukatpally',
+    GeoPoint(17.4948, 78.3996),
+  ),
+  ServerPlace(
+    'miyapur',
+    'Miyapur X Roads',
+    'Miyapur',
+    GeoPoint(17.4968, 78.3614),
+  ),
+  ServerPlace(
+    'findist',
+    'Financial District Waverock',
+    'Financial District',
+    GeoPoint(17.4193, 78.3404),
+  ),
   serverCampus,
 ];
 
-ServerPlace serverPlaceById(String id) =>
-    serverPlaces.firstWhere((p) => p.id == id, orElse: () => serverPlaces.first);
+ServerPlace serverPlaceById(String id) => serverPlaces.firstWhere(
+  (p) => p.id == id,
+  orElse: () => serverPlaces.first,
+);
 
 const serverPetrolPricePerLitre = 107.41;
 const serverKgCo2PerCarKm = 0.14;
@@ -55,9 +102,18 @@ class DemoSeedService {
         where: (t) => t.offerKey.equals('o_asha'),
       );
       if (ashaOffer != null && ashaOffer.originLat < 15.0) {
-        await DriverOfferRecord.db.deleteWhere(session, where: (t) => Constant.bool(true));
-        await CommutePreference.db.deleteWhere(session, where: (t) => Constant.bool(true));
-        await CommunityAnnouncement.db.deleteWhere(session, where: (t) => Constant.bool(true));
+        await DriverOfferRecord.db.deleteWhere(
+          session,
+          where: (t) => Constant.bool(true),
+        );
+        await CommutePreference.db.deleteWhere(
+          session,
+          where: (t) => Constant.bool(true),
+        );
+        await CommunityAnnouncement.db.deleteWhere(
+          session,
+          where: (t) => Constant.bool(true),
+        );
         await _seedHyderabadOffersAndPrefs(session);
       }
       return;
@@ -77,7 +133,8 @@ class DemoSeedService {
       CommunityAnnouncement(
         communitySlug: 'northfield',
         title: 'Exam week: early rides',
-        body: 'Extra 07:30 departures from Jubilee Hills, Madhapur, and Kondapur, 22–24 Dec.',
+        body:
+            'Extra 07:30 departures from Jubilee Hills, Madhapur, and Kondapur, 22–24 Dec.',
       ),
       CommunityAnnouncement(
         communitySlug: 'northfield',
@@ -87,7 +144,8 @@ class DemoSeedService {
     ]);
 
     final demoDay = DateTime.utc(2026, 12, 22);
-    DateTime at(int h, int m) => DateTime.utc(demoDay.year, demoDay.month, demoDay.day, h, m);
+    DateTime at(int h, int m) =>
+        DateTime.utc(demoDay.year, demoDay.month, demoDay.day, h, m);
 
     final profiles = <CommuterProfile>[
       CommuterProfile(
@@ -248,25 +306,70 @@ class DemoSeedService {
 
     final rnd = math.Random(42);
     const first = [
-      'Ananya', 'Arjun', 'Diya', 'Ishaan', 'Kavya', 'Meera', 'Nikhil', 'Rahul',
-      'Sneha', 'Tanvi', 'Varun', 'Zoya', 'Aditya', 'Bhavna', 'Chirag', 'Deepa',
-      'Farhan', 'Gauri', 'Harsh', 'Isha', 'Jay', 'Kiran', 'Lakshmi', 'Manav',
-      'Neha', 'Om', 'Pooja', 'Rhea', 'Sahil', 'Tara',
+      'Ananya',
+      'Arjun',
+      'Diya',
+      'Ishaan',
+      'Kavya',
+      'Meera',
+      'Nikhil',
+      'Rahul',
+      'Sneha',
+      'Tanvi',
+      'Varun',
+      'Zoya',
+      'Aditya',
+      'Bhavna',
+      'Chirag',
+      'Deepa',
+      'Farhan',
+      'Gauri',
+      'Harsh',
+      'Isha',
+      'Jay',
+      'Kiran',
+      'Lakshmi',
+      'Manav',
+      'Neha',
+      'Om',
+      'Pooja',
+      'Rhea',
+      'Sahil',
+      'Tara',
     ];
     const last = [
-      'Iyer', 'Reddy', 'Kapoor', 'Nair', 'Rao', 'Gupta', 'Das', 'Pillai',
-      'Joshi', 'Bose', 'Khan', 'Shetty', 'Verma', 'Hegde', 'Kulkarni',
+      'Iyer',
+      'Reddy',
+      'Kapoor',
+      'Nair',
+      'Rao',
+      'Gupta',
+      'Das',
+      'Pillai',
+      'Joshi',
+      'Bose',
+      'Khan',
+      'Shetty',
+      'Verma',
+      'Hegde',
+      'Kulkarni',
     ];
     const cars = [
-      'Honda City', 'Tata Nexon', 'Hyundai Creta', 'Maruti Baleno',
-      'Kia Seltos', 'Tata Tiago EV', 'Maruti Wagon R',
+      'Honda City',
+      'Tata Nexon',
+      'Hyundai Creta',
+      'Maruti Baleno',
+      'Kia Seltos',
+      'Tata Tiago EV',
+      'Maruti Wagon R',
     ];
     const bikes = ['Honda Activa', 'TVS Jupiter', 'Ather 450X', 'Bajaj Pulsar'];
     final origins = serverPlaces.where((p) => p.id != 'campus').toList();
 
     GeoPoint jitter(GeoPoint p, double meters) {
       final dLat = (rnd.nextDouble() * 2 - 1) * meters / 111000;
-      final dLng = (rnd.nextDouble() * 2 - 1) *
+      final dLng =
+          (rnd.nextDouble() * 2 - 1) *
           meters /
           (111000 * math.cos(p.lat * math.pi / 180));
       return GeoPoint(p.lat + dLat, p.lng + dLng);
@@ -285,62 +388,68 @@ class DemoSeedService {
       final dep = at(7, 0).add(Duration(minutes: minute));
       final sameCampus = i % 5 != 0; // 80% verified Northfield campus members
 
-      profiles.add(CommuterProfile(
-        userKey: id,
-        name: name,
-        initials: name.split(' ').map((w) => w[0]).join(),
-        headline: i % 3 == 0
-            ? 'Northfield Labs'
-            : '${1 + i % 4}${const ['st', 'nd', 'rd', 'th'][i % 4]} year',
-        gender: gender,
-        communitySlug: sameCampus ? 'northfield' : 'orr_corridor',
-        communityVerified: sameCampus,
-        vehicle: isDriver
-            ? (bike ? bikes[i % bikes.length] : cars[i % cars.length])
-            : null,
-        upiId: isDriver
-            ? '${name.split(' ').first.toLowerCase()}.demo@upi'
-            : null,
-        kmPerLitre: bike ? 45 : 14 + rnd.nextInt(6).toDouble(),
-        ratingSum: 42 + rnd.nextInt(8),
-        ratingCount: 10,
-        ridesShared: rnd.nextInt(90),
-        points: 300 + rnd.nextInt(1700),
-        streakDays: 1 + rnd.nextInt(10),
-        sharedKm: 80 + rnd.nextInt(600).toDouble(),
-        savedRupees: 600 + rnd.nextInt(3200),
-        ridesThisWeek: rnd.nextInt(5),
-        referralCode: 'WAYV-${id.toUpperCase()}',
-      ));
+      profiles.add(
+        CommuterProfile(
+          userKey: id,
+          name: name,
+          initials: name.split(' ').map((w) => w[0]).join(),
+          headline: i % 3 == 0
+              ? 'Northfield Labs'
+              : '${1 + i % 4}${const ['st', 'nd', 'rd', 'th'][i % 4]} year',
+          gender: gender,
+          communitySlug: sameCampus ? 'northfield' : 'orr_corridor',
+          communityVerified: sameCampus,
+          vehicle: isDriver
+              ? (bike ? bikes[i % bikes.length] : cars[i % cars.length])
+              : null,
+          upiId: isDriver
+              ? '${name.split(' ').first.toLowerCase()}.demo@upi'
+              : null,
+          kmPerLitre: bike ? 45 : 14 + rnd.nextInt(6).toDouble(),
+          ratingSum: 42 + rnd.nextInt(8),
+          ratingCount: 10,
+          ridesShared: rnd.nextInt(90),
+          points: 300 + rnd.nextInt(1700),
+          streakDays: 1 + rnd.nextInt(10),
+          sharedKm: 80 + rnd.nextInt(600).toDouble(),
+          savedRupees: 600 + rnd.nextInt(3200),
+          ridesThisWeek: rnd.nextInt(5),
+          referralCode: 'WAYV-${id.toUpperCase()}',
+        ),
+      );
 
-      prefs.add(CommutePreference(
-        userKey: id,
-        pickupPlaceId: origin.id,
-        dropPlaceId: 'campus',
-        earliestMin: (dep.hour * 60 + dep.minute - 10).clamp(0, 1439),
-        latestMin: (dep.hour * 60 + dep.minute + 15).clamp(0, 1439),
-        recurringDaysCsv: rnd.nextBool() ? '1,2,3,4,5' : '2,4',
-        vehicle: bike ? 'bike' : 'car',
-      ));
+      prefs.add(
+        CommutePreference(
+          userKey: id,
+          pickupPlaceId: origin.id,
+          dropPlaceId: 'campus',
+          earliestMin: (dep.hour * 60 + dep.minute - 10).clamp(0, 1439),
+          latestMin: (dep.hour * 60 + dep.minute + 15).clamp(0, 1439),
+          recurringDaysCsv: rnd.nextBool() ? '1,2,3,4,5' : '2,4',
+          vehicle: bike ? 'bike' : 'car',
+        ),
+      );
 
       if (isDriver) {
-        offers.add(DriverOfferRecord(
-          offerKey: 'o_$id',
-          driverUserKey: id,
-          driverName: name,
-          originLat: start.lat,
-          originLng: start.lng,
-          destLat: dest.lat,
-          destLng: dest.lng,
-          departureAt: dep,
-          seats: bike ? 1 : 2 + rnd.nextInt(2),
-          vehicle: bike ? 'bike' : 'car',
-          maxDetourMin: 6 + rnd.nextInt(6),
-          gender: gender,
-          recurringDaysCsv: rnd.nextBool() ? '1,2,3,4,5' : '1,3,5',
-          kmPerLitre: bike ? 45 : 14 + rnd.nextInt(6).toDouble(),
-          communitySlug: sameCampus ? 'northfield' : 'orr_corridor',
-        ));
+        offers.add(
+          DriverOfferRecord(
+            offerKey: 'o_$id',
+            driverUserKey: id,
+            driverName: name,
+            originLat: start.lat,
+            originLng: start.lng,
+            destLat: dest.lat,
+            destLng: dest.lng,
+            departureAt: dep,
+            seats: bike ? 1 : 2 + rnd.nextInt(2),
+            vehicle: bike ? 'bike' : 'car',
+            maxDetourMin: 6 + rnd.nextInt(6),
+            gender: gender,
+            recurringDaysCsv: rnd.nextBool() ? '1,2,3,4,5' : '1,3,5',
+            kmPerLitre: bike ? 45 : 14 + rnd.nextInt(6).toDouble(),
+            communitySlug: sameCampus ? 'northfield' : 'orr_corridor',
+          ),
+        );
       }
     }
 
@@ -352,11 +461,13 @@ class DemoSeedService {
     final relEvents = <ReliabilityEventRecord>[];
     for (final userKey in ['u_rohit', 'u_asha', 'u_priya', 'u_kabir']) {
       for (var i = 0; i < 14; i++) {
-        relEvents.add(ReliabilityEventRecord(
-          userKey: userKey,
-          eventType: 'onTime',
-          occurredAt: DateTime.utc(2026, 11, 3 + i),
-        ));
+        relEvents.add(
+          ReliabilityEventRecord(
+            userKey: userKey,
+            eventType: 'onTime',
+            occurredAt: DateTime.utc(2026, 11, 3 + i),
+          ),
+        );
       }
       relEvents.addAll([
         ReliabilityEventRecord(
@@ -376,11 +487,13 @@ class DemoSeedService {
         ),
       ]);
       for (var i = 0; i < 6; i++) {
-        relEvents.add(ReliabilityEventRecord(
-          userKey: userKey,
-          eventType: 'onTime',
-          occurredAt: DateTime.utc(2026, 12, 9 + i),
-        ));
+        relEvents.add(
+          ReliabilityEventRecord(
+            userKey: userKey,
+            eventType: 'onTime',
+            occurredAt: DateTime.utc(2026, 12, 9 + i),
+          ),
+        );
       }
     }
     await ReliabilityEventRecord.db.insert(session, relEvents);
@@ -453,17 +566,20 @@ class DemoSeedService {
       CommunityAnnouncement(
         communitySlug: 'northfield',
         title: 'Exam week: early rides',
-        body: 'Extra 07:30 departures from Jubilee Hills, Madhapur, and Kondapur, 22–24 Dec.',
+        body:
+            'Extra 07:30 departures from Jubilee Hills, Madhapur, and Kondapur, 22–24 Dec.',
       ),
       CommunityAnnouncement(
         communitySlug: 'northfield',
         title: 'Gate 2 pickup zone',
-        body: 'Drop-offs move to Gate 2 while HITEC City main road is resurfaced.',
+        body:
+            'Drop-offs move to Gate 2 while HITEC City main road is resurfaced.',
       ),
     ]);
 
     final demoDay = DateTime.utc(2026, 12, 22);
-    DateTime at(int h, int m) => DateTime.utc(demoDay.year, demoDay.month, demoDay.day, h, m);
+    DateTime at(int h, int m) =>
+        DateTime.utc(demoDay.year, demoDay.month, demoDay.day, h, m);
 
     await DriverOfferRecord.db.insert(session, [
       DriverOfferRecord(

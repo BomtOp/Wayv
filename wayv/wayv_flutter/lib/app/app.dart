@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:wayv_theme/wayv_theme.dart';
 
 import 'data/seed.dart';
@@ -22,10 +22,12 @@ class _RoutiqAppState extends State<RoutiqApp> {
   @override
   void initState() {
     super.initState();
-    SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle.light.copyWith(
-      statusBarColor: Colors.transparent,
-      systemNavigationBarColor: WayvColors.background,
-    ));
+    SystemChrome.setSystemUIOverlayStyle(
+      SystemUiOverlayStyle.light.copyWith(
+        statusBarColor: Colors.transparent,
+        systemNavigationBarColor: WayvColors.background,
+      ),
+    );
   }
 
   @override
@@ -38,11 +40,18 @@ class _RoutiqAppState extends State<RoutiqApp> {
         theme: buildWayvTheme().copyWith(
           segmentedButtonTheme: SegmentedButtonThemeData(
             style: ButtonStyle(
-              textStyle: WidgetStatePropertyAll(WayvText.bodyStrong.copyWith(fontSize: 14)),
+              textStyle: WidgetStatePropertyAll(
+                WayvText.bodyStrong.copyWith(fontSize: 14),
+              ),
               backgroundColor: WidgetStateProperty.resolveWith(
-                  (s) => s.contains(WidgetState.selected) ? WayvColors.lime : WayvColors.card),
+                (s) => s.contains(WidgetState.selected)
+                    ? WayvColors.lime
+                    : WayvColors.card,
+              ),
               foregroundColor: const WidgetStatePropertyAll(WayvColors.ink),
-              side: const WidgetStatePropertyAll(BorderSide(color: WayvColors.ink, width: WayvStroke.regular)),
+              side: const WidgetStatePropertyAll(
+                BorderSide(color: WayvColors.ink, width: WayvStroke.regular),
+              ),
             ),
           ),
           sliderTheme: const SliderThemeData(

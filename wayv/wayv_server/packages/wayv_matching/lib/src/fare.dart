@@ -92,12 +92,15 @@ class FareCalculator {
     final members = group.members;
     final detours = {
       for (final m in members)
-        m.rider.id: (m.addedDistanceMeters / 1000).clamp(0.0, double.infinity) * perKm,
+        m.rider.id:
+            (m.addedDistanceMeters / 1000).clamp(0.0, double.infinity) * perKm,
     };
     final detourSum = detours.values.fold(0.0, (a, b) => a + b);
     final common = total - detourSum;
 
-    final inCar = {for (final m in members) m.rider.id: plan.inCarMeters(m.rider.id) / 1000};
+    final inCar = {
+      for (final m in members) m.rider.id: plan.inCarMeters(m.rider.id) / 1000
+    };
     final weightSum = totalKm + inCar.values.fold(0.0, (a, b) => a + b);
 
     final shares = <FareShare>[];

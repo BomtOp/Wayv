@@ -3,9 +3,9 @@
 // fails the test, so text that is too long for small screens is caught.
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:wayv/app/app.dart';
 import 'package:wayv/app/data/seed.dart';
 import 'package:wayv/app/data/store.dart';
@@ -23,18 +23,25 @@ Future<void> _fonts() async {
   Future<void> load(String family, List<String> files) async {
     final loader = FontLoader(family);
     for (final f in files) {
-      loader.addFont(Future.value(ByteData.sublistView(File('$dir/$f').readAsBytesSync())));
+      loader.addFont(
+        Future.value(ByteData.sublistView(File('$dir/$f').readAsBytesSync())),
+      );
     }
     await loader.load();
   }
 
   await load('packages/wayv_theme/Bangers', ['Bangers.ttf']);
-  await load('packages/wayv_theme/ComicNeue', ['ComicNeue-Regular.ttf', 'ComicNeue-Bold.ttf']);
+  await load('packages/wayv_theme/ComicNeue', [
+    'ComicNeue-Regular.ttf',
+    'ComicNeue-Bold.ttf',
+  ]);
   await load('packages/wayv_theme/Inter', ['Inter.ttf']);
   await load('packages/wayv_theme/SpaceGrotesk', ['SpaceGrotesk.ttf']);
   final root = Platform.environment['FLUTTER_ROOT'];
   if (root != null) {
-    final icons = File('$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+    final icons = File(
+      '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+    );
     if (icons.existsSync()) {
       final loader = FontLoader('MaterialIcons')
         ..addFont(Future.value(ByteData.sublistView(icons.readAsBytesSync())));
@@ -159,13 +166,19 @@ void main() {
     await _settle(t);
     expect(find.text('Talk to Wayv'), findsOneWidget);
     await t.ensureVisible(find.text('Noisy here? Type instead'));
-    await t.drag(find.byType(Scrollable).first, const Offset(0, 250), warnIfMissed: false);
+    await t.drag(
+      find.byType(Scrollable).first,
+      const Offset(0, 250),
+      warnIfMissed: false,
+    );
     await t.pump();
     await t.tap(find.text('Noisy here? Type instead'));
     await _settle(t, 300);
     await t.enterText(find.byType(TextField), 'Where is my ride?');
     await t.testTextInput.receiveAction(TextInputAction.send);
-    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await t.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
     await _settle(t, 300);
     // Offline in tests: the card explains it needs the server.
     expect(find.textContaining('need the Wayv server'), findsOneWidget);

@@ -33,7 +33,8 @@ class ScoredEvent {
   String get explanation {
     final pts = (change * 100).toStringAsFixed(1);
     final sign = change >= 0 ? '+' : '';
-    final capped = applied != event.type ? ' (over the 1 emergency a month limit)' : '';
+    final capped =
+        applied != event.type ? ' (over the 1 emergency a month limit)' : '';
     return '${applied.label}$capped: $sign$pts pts';
   }
 }

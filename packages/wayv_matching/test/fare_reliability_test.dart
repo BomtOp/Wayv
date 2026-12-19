@@ -18,7 +18,8 @@ void main() {
         seats: 3,
         kmPerLitre: 15,
       );
-      RiderRequest r(String id, GeoPoint p, GeoPoint q, int h, int m) => RiderRequest(
+      RiderRequest r(String id, GeoPoint p, GeoPoint q, int h, int m) =>
+          RiderRequest(
             id: id,
             userId: 'u$id',
             name: id,
@@ -28,9 +29,12 @@ void main() {
                 DateTime(2026, 12, 21, h, m + 30)),
           );
       group = await engine.formGroup(d, [
-        r('full', const GeoPoint(12.90, 77.50), const GeoPoint(12.90, 77.70), 7, 50),
-        r('half', const GeoPoint(12.90, 77.60), const GeoPoint(12.90, 77.70), 8, 25),
-        r('detour', const GeoPoint(12.90, 77.60), const GeoPoint(12.915, 77.65), 8, 25),
+        r('full', const GeoPoint(12.90, 77.50), const GeoPoint(12.90, 77.70), 7,
+            50),
+        r('half', const GeoPoint(12.90, 77.60), const GeoPoint(12.90, 77.70), 8,
+            25),
+        r('detour', const GeoPoint(12.90, 77.60), const GeoPoint(12.915, 77.65),
+            8, 25),
       ]);
     });
 
@@ -51,7 +55,8 @@ void main() {
     test('longer ride costs more; detour is charged to whoever caused it', () {
       final f = const FareCalculator().split(group, costs);
       final byName = {for (final s in f.shares) s.name: s};
-      expect(byName['full']!.sharedRupees, greaterThan(byName['half']!.sharedRupees));
+      expect(byName['full']!.sharedRupees,
+          greaterThan(byName['half']!.sharedRupees));
       expect(byName['half']!.detourRupees, 0);
       expect(byName['detour']!.detourRupees, greaterThan(0));
     });
@@ -66,7 +71,8 @@ void main() {
     });
 
     test('one no-show does not sink a new user', () {
-      final r = scorer.score([ReliabilityEvent(ReliabilityEventType.noShow, t)]);
+      final r =
+          scorer.score([ReliabilityEvent(ReliabilityEventType.noShow, t)]);
       expect(r.percent, 67);
       expect(r.history.single.explanation, contains('-13.3 pts'));
     });
@@ -74,7 +80,8 @@ void main() {
     test('first emergency of the month is excused, the second is not', () {
       final r = scorer.score([
         ReliabilityEvent(ReliabilityEventType.emergency, t),
-        ReliabilityEvent(ReliabilityEventType.emergency, t.add(const Duration(days: 3))),
+        ReliabilityEvent(
+            ReliabilityEventType.emergency, t.add(const Duration(days: 3))),
       ]);
       expect(r.history.first.change, 0);
       expect(r.history.last.applied, ReliabilityEventType.cancelledLate);
@@ -84,7 +91,8 @@ void main() {
     test('on-time rides raise the score', () {
       final r = scorer.score([
         for (var i = 0; i < 10; i++)
-          ReliabilityEvent(ReliabilityEventType.onTime, t.add(Duration(days: i))),
+          ReliabilityEvent(
+              ReliabilityEventType.onTime, t.add(Duration(days: i))),
       ]);
       expect(r.percent, 93);
       expect(r.ridesCounted, 10);

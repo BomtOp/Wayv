@@ -42,8 +42,18 @@ class ToyLook {
     WayvColors.orange,
     WayvColors.success,
   ];
-  static const pantsColors = [Color(0xFF2F3E8F), Color(0xFF3B3355), Color(0xFF5C4A3A), Color(0xFF1F6F6B)];
-  static const hairColors = [Color(0xFF231A16), Color(0xFF4A2E1E), Color(0xFF8A5A2B), Color(0xFF1B1830)];
+  static const pantsColors = [
+    Color(0xFF2F3E8F),
+    Color(0xFF3B3355),
+    Color(0xFF5C4A3A),
+    Color(0xFF1F6F6B),
+  ];
+  static const hairColors = [
+    Color(0xFF231A16),
+    Color(0xFF4A2E1E),
+    Color(0xFF8A5A2B),
+    Color(0xFF1B1830),
+  ];
 
   /// Stable look from a name, so a person always looks the same.
   factory ToyLook.fromSeed(String seed) {
@@ -62,12 +72,12 @@ class ToyLook {
   }
 
   ToyLook copyWith({ToyHair? hair, Color? shirt}) => ToyLook(
-        skin: skin,
-        shirt: shirt ?? this.shirt,
-        pants: pants,
-        hairColor: hairColor,
-        hair: hair ?? this.hair,
-      );
+    skin: skin,
+    shirt: shirt ?? this.shirt,
+    pants: pants,
+    hairColor: hairColor,
+    hair: hair ?? this.hair,
+  );
 }
 
 /// Animated full-body toy character.
@@ -91,9 +101,12 @@ class ToyFigure extends StatefulWidget {
   State<ToyFigure> createState() => _ToyFigureState();
 }
 
-class _ToyFigureState extends State<ToyFigure> with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 1600));
+class _ToyFigureState extends State<ToyFigure>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1600),
+  );
 
   @override
   void didChangeDependencies() {
@@ -122,7 +135,11 @@ class _ToyFigureState extends State<ToyFigure> with SingleTickerProviderStateMix
       ),
     );
     if (widget.flip) {
-      paint = Transform(alignment: Alignment.center, transform: Matrix4.diagonal3Values(-1, 1, 1), child: paint);
+      paint = Transform(
+        alignment: Alignment.center,
+        transform: Matrix4.diagonal3Values(-1, 1, 1),
+        child: paint,
+      );
     }
     return Semantics(image: true, label: 'Character', child: paint);
   }
@@ -149,7 +166,8 @@ class ToyFigurePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(ToyFigurePainter old) => old.look != look || old.pose != pose;
+  bool shouldRepaint(ToyFigurePainter old) =>
+      old.look != look || old.pose != pose;
 }
 
 Paint _fill(Color c) => Paint()..color = c;
@@ -208,8 +226,14 @@ void drawToyBody(Canvas c, ToyLook look, ToyPose pose, double t) {
   }
 
   // Ground shadow.
-  c.drawOval(Rect.fromCenter(center: const Offset(50, 157), width: 56 - bob.abs(), height: 6),
-      _fill(WayvColors.ink.withValues(alpha: 0.18)));
+  c.drawOval(
+    Rect.fromCenter(
+      center: const Offset(50, 157),
+      width: 56 - bob.abs(),
+      height: 6,
+    ),
+    _fill(WayvColors.ink.withValues(alpha: 0.18)),
+  );
 
   c.save();
   c.translate(0, bob);
@@ -219,9 +243,11 @@ void drawToyBody(Canvas c, ToyLook look, ToyPose pose, double t) {
     c.save();
     c.translate(x, 110);
     c.rotate(a);
-    final leg = Path()..addRRect(RRect.fromLTRBR(-10, 0, 10, 40, const Radius.circular(3)));
+    final leg = Path()
+      ..addRRect(RRect.fromLTRBR(-10, 0, 10, 40, const Radius.circular(3)));
     _shape(c, leg, look.pants);
-    final shoe = Path()..addRRect(RRect.fromLTRBR(-11, 36, 13, 46, const Radius.circular(5)));
+    final shoe = Path()
+      ..addRRect(RRect.fromLTRBR(-11, 36, 13, 46, const Radius.circular(5)));
     _shape(c, shoe, WayvColors.ink);
     c.restore();
   }
@@ -244,7 +270,8 @@ void drawToyBody(Canvas c, ToyLook look, ToyPose pose, double t) {
     c.save();
     c.translate(x, 70);
     c.rotate(a);
-    final arm = Path()..addRRect(RRect.fromLTRBR(-6, -2, 6, 34, const Radius.circular(6)));
+    final arm = Path()
+      ..addRRect(RRect.fromLTRBR(-6, -2, 6, 34, const Radius.circular(6)));
     _shape(c, arm, look.shirt);
     c.drawCircle(const Offset(0, 38), 7.5, _fill(look.skin));
     c.drawCircle(const Offset(0, 38), 7.5, _ink);
@@ -265,7 +292,13 @@ void drawToyBody(Canvas c, ToyLook look, ToyPose pose, double t) {
 }
 
 /// Draws a head (with hair) filling [r]. Used for full figures and avatars.
-void drawToyHead(Canvas c, ToyLook look, Rect r, {double t = 0, double mood = 1}) {
+void drawToyHead(
+  Canvas c,
+  ToyLook look,
+  Rect r, {
+  double t = 0,
+  double mood = 1,
+}) {
   final u = r.width / 52; // design unit
   final ink = Paint()
     ..color = WayvColors.ink
@@ -281,11 +314,19 @@ void drawToyHead(Canvas c, ToyLook look, Rect r, {double t = 0, double mood = 1}
   // Hair that sits behind the head.
   if (look.hair == ToyHair.bob || look.hair == ToyHair.curls) {
     shape(
-        Path()
-          ..addRRect(RRect.fromRectAndRadius(
-              Rect.fromLTRB(r.left - 4 * u, r.top - 3 * u, r.right + 4 * u, r.top + r.height * 0.85),
-              Radius.circular(16 * u))),
-        look.hairColor);
+      Path()..addRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTRB(
+            r.left - 4 * u,
+            r.top - 3 * u,
+            r.right + 4 * u,
+            r.top + r.height * 0.85,
+          ),
+          Radius.circular(16 * u),
+        ),
+      ),
+      look.hairColor,
+    );
   }
   if (look.hair == ToyHair.bun) {
     final bun = Offset(r.center.dx, r.top - 6 * u);
@@ -294,13 +335,16 @@ void drawToyHead(Canvas c, ToyLook look, Rect r, {double t = 0, double mood = 1}
   }
 
   // Face block.
-  shape(Path()..addRRect(RRect.fromRectAndRadius(r, Radius.circular(13 * u))), look.skin);
+  shape(
+    Path()..addRRect(RRect.fromRectAndRadius(r, Radius.circular(13 * u))),
+    look.skin,
+  );
 
   // Hair on top.
   switch (look.hair) {
     case ToyHair.spiky:
       final p = Path()..moveTo(r.left + 1 * u, r.top + 14 * u);
-      final n = 5;
+      const n = 5;
       for (var i = 0; i <= n; i++) {
         final x = r.left + r.width * i / n;
         p.lineTo(x, r.top - (i.isEven ? 8 : 2) * u);
@@ -308,7 +352,12 @@ void drawToyHead(Canvas c, ToyLook look, Rect r, {double t = 0, double mood = 1}
       }
       p
         ..lineTo(r.right - 1 * u, r.top + 14 * u)
-        ..quadraticBezierTo(r.center.dx, r.top + 6 * u, r.left + 1 * u, r.top + 14 * u)
+        ..quadraticBezierTo(
+          r.center.dx,
+          r.top + 6 * u,
+          r.left + 1 * u,
+          r.top + 14 * u,
+        )
         ..close();
       shape(p, look.hairColor);
     case ToyHair.bob:
@@ -317,37 +366,86 @@ void drawToyHead(Canvas c, ToyLook look, Rect r, {double t = 0, double mood = 1}
       final p = Path()
         ..moveTo(r.left - 1 * u, r.top + 18 * u)
         ..quadraticBezierTo(r.left, r.top - 4 * u, r.center.dx, r.top - 4 * u)
-        ..quadraticBezierTo(r.right, r.top - 4 * u, r.right + 1 * u, r.top + 18 * u)
-        ..quadraticBezierTo(r.center.dx + 6 * u, r.top + 6 * u, r.center.dx - 4 * u, r.top + 10 * u)
-        ..quadraticBezierTo(r.left + 8 * u, r.top + 12 * u, r.left - 1 * u, r.top + 18 * u)
+        ..quadraticBezierTo(
+          r.right,
+          r.top - 4 * u,
+          r.right + 1 * u,
+          r.top + 18 * u,
+        )
+        ..quadraticBezierTo(
+          r.center.dx + 6 * u,
+          r.top + 6 * u,
+          r.center.dx - 4 * u,
+          r.top + 10 * u,
+        )
+        ..quadraticBezierTo(
+          r.left + 8 * u,
+          r.top + 12 * u,
+          r.left - 1 * u,
+          r.top + 18 * u,
+        )
         ..close();
       shape(p, look.hairColor);
       if (look.hair == ToyHair.curls) {
         for (var i = 0; i < 4; i++) {
-          c.drawCircle(Offset(r.left + 8 * u + i * 12 * u, r.top + 1 * u), 6 * u, Paint()..color = look.hairColor);
-          c.drawCircle(Offset(r.left + 8 * u + i * 12 * u, r.top + 1 * u), 6 * u, ink);
+          c.drawCircle(
+            Offset(r.left + 8 * u + i * 12 * u, r.top + 1 * u),
+            6 * u,
+            Paint()..color = look.hairColor,
+          );
+          c.drawCircle(
+            Offset(r.left + 8 * u + i * 12 * u, r.top + 1 * u),
+            6 * u,
+            ink,
+          );
         }
       }
     case ToyHair.cap:
       final cap = Path()
         ..moveTo(r.left - 1 * u, r.top + 14 * u)
         ..quadraticBezierTo(r.left, r.top - 6 * u, r.center.dx, r.top - 6 * u)
-        ..quadraticBezierTo(r.right, r.top - 6 * u, r.right + 1 * u, r.top + 14 * u)
+        ..quadraticBezierTo(
+          r.right,
+          r.top - 6 * u,
+          r.right + 1 * u,
+          r.top + 14 * u,
+        )
         ..close();
       shape(cap, look.shirt);
       shape(
-          Path()
-            ..addRRect(RRect.fromLTRBR(r.center.dx, r.top + 10 * u, r.right + 14 * u, r.top + 17 * u,
-                Radius.circular(4 * u))),
-          look.shirt);
+        Path()..addRRect(
+          RRect.fromLTRBR(
+            r.center.dx,
+            r.top + 10 * u,
+            r.right + 14 * u,
+            r.top + 17 * u,
+            Radius.circular(4 * u),
+          ),
+        ),
+        look.shirt,
+      );
     case ToyHair.helmet:
       final hel = Path()
         ..moveTo(r.left - 3 * u, r.top + 20 * u)
-        ..quadraticBezierTo(r.left - 3 * u, r.top - 8 * u, r.center.dx, r.top - 8 * u)
-        ..quadraticBezierTo(r.right + 3 * u, r.top - 8 * u, r.right + 3 * u, r.top + 20 * u)
+        ..quadraticBezierTo(
+          r.left - 3 * u,
+          r.top - 8 * u,
+          r.center.dx,
+          r.top - 8 * u,
+        )
+        ..quadraticBezierTo(
+          r.right + 3 * u,
+          r.top - 8 * u,
+          r.right + 3 * u,
+          r.top + 20 * u,
+        )
         ..close();
       shape(hel, WayvColors.danger);
-      c.drawLine(Offset(r.center.dx, r.top - 8 * u), Offset(r.center.dx, r.top + 18 * u), ink);
+      c.drawLine(
+        Offset(r.center.dx, r.top - 8 * u),
+        Offset(r.center.dx, r.top + 18 * u),
+        ink,
+      );
   }
 
   // Eyes with a blink near the end of each loop.
@@ -355,9 +453,21 @@ void drawToyHead(Canvas c, ToyLook look, Rect r, {double t = 0, double mood = 1}
   final eyeY = r.top + r.height * 0.52;
   final dx = r.width * 0.19;
   for (final x in [r.center.dx - dx, r.center.dx + dx]) {
-    c.drawOval(Rect.fromCenter(center: Offset(x, eyeY), width: 6.5 * u, height: 8.5 * u * blink),
-        Paint()..color = WayvColors.ink);
-    if (blink > 0.5) c.drawCircle(Offset(x + 1.2 * u, eyeY - 1.8 * u), 1.4 * u, Paint()..color = WayvColors.card);
+    c.drawOval(
+      Rect.fromCenter(
+        center: Offset(x, eyeY),
+        width: 6.5 * u,
+        height: 8.5 * u * blink,
+      ),
+      Paint()..color = WayvColors.ink,
+    );
+    if (blink > 0.5) {
+      c.drawCircle(
+        Offset(x + 1.2 * u, eyeY - 1.8 * u),
+        1.4 * u,
+        Paint()..color = WayvColors.card,
+      );
+    }
   }
   // Cheeks.
   final cheek = Paint()..color = WayvColors.pink.withValues(alpha: 0.45);
@@ -367,7 +477,12 @@ void drawToyHead(Canvas c, ToyLook look, Rect r, {double t = 0, double mood = 1}
   final my = eyeY + 9 * u;
   final mouth = Path()
     ..moveTo(r.center.dx - 7 * u, my)
-    ..quadraticBezierTo(r.center.dx, my + 7 * u * mood, r.center.dx + 7 * u, my);
+    ..quadraticBezierTo(
+      r.center.dx,
+      my + 7 * u * mood,
+      r.center.dx + 7 * u,
+      my,
+    );
   c.drawPath(mouth, ink);
 }
 
@@ -378,7 +493,13 @@ class ToyAvatar extends StatelessWidget {
   final Color? background;
   final bool ring;
 
-  const ToyAvatar({super.key, required this.look, this.size = 44, this.background, this.ring = false});
+  const ToyAvatar({
+    super.key,
+    required this.look,
+    this.size = 44,
+    this.background,
+    this.ring = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -388,7 +509,10 @@ class ToyAvatar extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: background ?? Color.lerp(look.shirt, WayvColors.card, 0.55),
-        border: Border.all(color: ring ? WayvColors.cyan : WayvColors.ink, width: ring ? 3.5 : WayvStroke.regular),
+        border: Border.all(
+          color: ring ? WayvColors.cyan : WayvColors.ink,
+          width: ring ? 3.5 : WayvStroke.regular,
+        ),
       ),
       child: ClipOval(child: CustomPaint(painter: _HeadPainter(look))),
     );
@@ -404,15 +528,23 @@ class _HeadPainter extends CustomPainter {
     final r = Rect.fromLTWH((s.width - w) / 2, s.height * 0.26, w, w * 0.94);
     // Shoulders.
     final body = Path()
-      ..addRRect(RRect.fromLTRBR(s.width * 0.14, s.height * 0.82, s.width * 0.86, s.height * 1.3,
-          Radius.circular(s.width * 0.2)));
+      ..addRRect(
+        RRect.fromLTRBR(
+          s.width * 0.14,
+          s.height * 0.82,
+          s.width * 0.86,
+          s.height * 1.3,
+          Radius.circular(s.width * 0.2),
+        ),
+      );
     canvas.drawPath(body, Paint()..color = look.shirt);
     canvas.drawPath(
-        body,
-        Paint()
-          ..color = WayvColors.ink
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = (s.width / 26).clamp(1.2, 3));
+      body,
+      Paint()
+        ..color = WayvColors.ink
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = (s.width / 26).clamp(1.2, 3),
+    );
     drawToyHead(canvas, look, r, t: 0.3);
   }
 

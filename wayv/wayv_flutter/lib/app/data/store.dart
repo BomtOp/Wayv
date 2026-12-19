@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:material_ui/material_ui.dart';
 import 'package:wayv_client/wayv_client.dart' as api;
 import 'package:wayv_matching/wayv_matching.dart';
 
@@ -131,7 +131,7 @@ class BackupOutcome {
 /// by wayv_matching on the seeded world; nothing on screen is a hardcoded
 /// result. Swap the engine calls for Serverpod endpoints to go multi-device.
 class AppStore extends ChangeNotifier {
-  AppStore({Person persona = personaRohit}) : _persona = persona {
+  AppStore({this._persona = personaRohit}) {
     _world = buildSeedWorld();
     _seedHistory();
     unawaited(_hydrateFromServer());
@@ -169,8 +169,11 @@ class AppStore extends ChangeNotifier {
   void updateEmergencyContact(String name, String phone) {
     if (name.trim().isNotEmpty) emergencyContactName = name.trim();
     if (phone.trim().isNotEmpty) emergencyContactPhone = phone.trim();
-    _notice(Icons.contact_emergency_rounded, 'Emergency contact saved',
-        '$emergencyContactName ($emergencyContactPhone)');
+    _notice(
+      Icons.contact_emergency_rounded,
+      'Emergency contact saved',
+      '$emergencyContactName ($emergencyContactPhone)',
+    );
     notifyListeners();
   }
 
@@ -230,13 +233,20 @@ class AppStore extends ChangeNotifier {
     final cached = _roadCache[key];
     if (cached != null) return cached;
     if (_roadPending.add(key)) {
-      unawaited(_osrm.route(waypoints).then((leg) {
-        _roadCache[key] = leg.geometry;
-        _roadPending.remove(key);
-        notifyListeners();
-      }, onError: (_) {
-        _roadPending.remove(key);
-      }));
+      unawaited(
+        _osrm
+            .route(waypoints)
+            .then(
+              (leg) {
+                _roadCache[key] = leg.geometry;
+                _roadPending.remove(key);
+                notifyListeners();
+              },
+              onError: (_) {
+                _roadPending.remove(key);
+              },
+            ),
+      );
     }
     return waypoints;
   }
@@ -267,8 +277,11 @@ class AppStore extends ChangeNotifier {
       referralsRode = rewards.referralsRode;
       redemptions
         ..clear()
-        ..addAll(rewards.redemptions
-            .map((r) => RedemptionItem(r.rewardTitle, r.pointsSpent, r.createdAt)));
+        ..addAll(
+          rewards.redemptions.map(
+            (r) => RedemptionItem(r.rewardTitle, r.pointsSpent, r.createdAt),
+          ),
+        );
 
       final dash = await c.community.getDashboard(_persona.id);
       if (dash.announcements.isNotEmpty) {
@@ -308,7 +321,8 @@ class AppStore extends ChangeNotifier {
   }
 
   Payment _fromPaymentRecord(api.PaymentRecord r) {
-    final payee = _world.people[r.payeeUserKey] ??
+    final payee =
+        _world.people[r.payeeUserKey] ??
         Person(
           id: r.payeeUserKey,
           name: r.payeeName,
@@ -380,12 +394,14 @@ class AppStore extends ChangeNotifier {
               (e.at.difference(msg.createdAt).inSeconds.abs() < 5),
         );
         if (!already) {
-          rideChat.add(ChatEntry(
-            senderName: msg.senderName,
-            text: msg.text,
-            isMe: msg.senderUserKey == _persona.id,
-            at: msg.createdAt,
-          ));
+          rideChat.add(
+            ChatEntry(
+              senderName: msg.senderName,
+              text: msg.text,
+              isMe: msg.senderUserKey == _persona.id,
+              at: msg.createdAt,
+            ),
+          );
           notifyListeners();
         }
       },
@@ -396,18 +412,22 @@ class AppStore extends ChangeNotifier {
   void sendChatMessage(String text) {
     final cleaned = text.trim();
     if (cleaned.isEmpty) return;
-    rideChat.add(ChatEntry(
-      senderName: _persona.name,
-      text: cleaned,
-      isMe: true,
-      at: DateTime.now(),
-    ));
+    rideChat.add(
+      ChatEntry(
+        senderName: _persona.name,
+        text: cleaned,
+        isMe: true,
+        at: DateTime.now(),
+      ),
+    );
     final c = maybeClient;
     final gid = _activeRideGroupId;
     if (c != null && gid != null) {
-      unawaited(c.ride
-          .sendRideMessage(gid, _persona.id, cleaned)
-          .then((_) {}, onError: (_) {}));
+      unawaited(
+        c.ride
+            .sendRideMessage(gid, _persona.id, cleaned)
+            .then((_) {}, onError: (_) {}),
+      );
     }
     notifyListeners();
   }
@@ -420,8 +440,11 @@ class AppStore extends ChangeNotifier {
         await c.ride.triggerPreRideReminder(gid);
       } catch (_) {}
     }
-    _notice(Icons.alarm_rounded, 'T−30 pre-ride reminder sent',
-        'Uncommitted riders were nudged before standby promotion.');
+    _notice(
+      Icons.alarm_rounded,
+      'T−30 pre-ride reminder sent',
+      'Uncommitted riders were nudged before standby promotion.',
+    );
     notifyListeners();
   }
 
@@ -458,17 +481,26 @@ class AppStore extends ChangeNotifier {
   void verifyCommunity(String email) {
     communityEmail = email;
     communityVerified = true;
-    _notice(Icons.verified_rounded, 'Community verified',
-        'You can now match with $communityName commuters first.');
+    _notice(
+      Icons.verified_rounded,
+      'Community verified',
+      'You can now match with $communityName commuters first.',
+    );
     final c = maybeClient;
     if (c != null) {
-      unawaited(c.bootstrap.verifyCommunity(_persona.id, email).catchError((_) => api.CommuterProfile(
-            userKey: _persona.id,
-            name: _persona.name,
-            initials: _persona.initials,
-            headline: _persona.headline,
-            referralCode: referralCode,
-          )));
+      unawaited(
+        c.bootstrap
+            .verifyCommunity(_persona.id, email)
+            .catchError(
+              (_) => api.CommuterProfile(
+                userKey: _persona.id,
+                name: _persona.name,
+                initials: _persona.initials,
+                headline: _persona.headline,
+                referralCode: referralCode,
+              ),
+            ),
+      );
     }
     notifyListeners();
   }
@@ -500,25 +532,33 @@ class AppStore extends ChangeNotifier {
     change(commute);
     final c = maybeClient;
     if (c != null) {
-      unawaited(c.commute
-          .saveCommute(api.CommutePreference(
-            userKey: _persona.id,
-            pickupPlaceId: commute.pickup.id,
-            dropPlaceId: commute.drop.id,
-            earliestMin: commute.earliest.hour * 60 + commute.earliest.minute,
-            latestMin: commute.latest.hour * 60 + commute.latest.minute,
-            recurringDaysCsv: commute.days.join(','),
-            vehicle: commute.vehicle.name,
-            maxWalkMeters: commute.maxWalkMeters,
-            womenOnly: commute.womenOnly,
-          ))
-          .catchError((_) => api.CommutePreference(
+      unawaited(
+        c.commute
+            .saveCommute(
+              api.CommutePreference(
                 userKey: _persona.id,
                 pickupPlaceId: commute.pickup.id,
                 dropPlaceId: commute.drop.id,
-                earliestMin: commute.earliest.hour * 60 + commute.earliest.minute,
+                earliestMin:
+                    commute.earliest.hour * 60 + commute.earliest.minute,
                 latestMin: commute.latest.hour * 60 + commute.latest.minute,
-              )));
+                recurringDaysCsv: commute.days.join(','),
+                vehicle: commute.vehicle.name,
+                maxWalkMeters: commute.maxWalkMeters,
+                womenOnly: commute.womenOnly,
+              ),
+            )
+            .catchError(
+              (_) => api.CommutePreference(
+                userKey: _persona.id,
+                pickupPlaceId: commute.pickup.id,
+                dropPlaceId: commute.drop.id,
+                earliestMin:
+                    commute.earliest.hour * 60 + commute.earliest.minute,
+                latestMin: commute.latest.hour * 60 + commute.latest.minute,
+              ),
+            ),
+      );
     }
     notifyListeners();
   }
@@ -526,20 +566,20 @@ class AppStore extends ChangeNotifier {
   DateTime _at(TimeOfDay t) => demoTime(t.hour, t.minute);
 
   RiderRequest get myRequest => RiderRequest(
-        id: 'r_${_persona.id}',
-        userId: _persona.id,
-        name: _persona.name,
-        pickup: commute.pickup.point,
-        drop: commute.drop.point,
-        pickupWindow: TimeWindow(_at(commute.earliest), _at(commute.latest)),
-        maxWalkMeters: commute.maxWalkMeters,
-        vehicle: commute.vehicle,
-        reliability: reliability.score,
-        gender: _persona.gender,
-        womenOnly: commute.womenOnly,
-        recurringDays: commute.days,
-        communityId: communityVerified ? 'northfield' : null,
-      );
+    id: 'r_${_persona.id}',
+    userId: _persona.id,
+    name: _persona.name,
+    pickup: commute.pickup.point,
+    drop: commute.drop.point,
+    pickupWindow: TimeWindow(_at(commute.earliest), _at(commute.latest)),
+    maxWalkMeters: commute.maxWalkMeters,
+    vehicle: commute.vehicle,
+    reliability: reliability.score,
+    gender: _persona.gender,
+    womenOnly: commute.womenOnly,
+    recurringDays: commute.days,
+    communityId: communityVerified ? 'northfield' : null,
+  );
 
   Person personFor(String userId) => _world.people[userId]!;
 
@@ -548,24 +588,34 @@ class AppStore extends ChangeNotifier {
 
   /// Riders other than me who could share a car (named personas first).
   List<RiderRequest> get _candidateRiders => [
-        if (_persona.id != personaPriya.id)
-          RiderRequest(
-            id: 'r_u_priya', userId: personaPriya.id, name: personaPriya.name,
-            pickup: placeById('madhapur').point, drop: campus.point,
-            pickupWindow: TimeWindow(demoTime(8, 5), demoTime(8, 30)),
-            gender: Gender.female, reliability: 0.93, recurringDays: weekdays,
-            communityId: 'northfield',
-          ),
-        if (_persona.id != personaRohit.id)
-          RiderRequest(
-            id: 'r_u_rohit', userId: personaRohit.id, name: personaRohit.name,
-            pickup: placeById('jubilee').point, drop: campus.point,
-            pickupWindow: TimeWindow(demoTime(8, 0), demoTime(8, 25)),
-            gender: Gender.male, reliability: 0.89, recurringDays: weekdays,
-            communityId: 'northfield',
-          ),
-        ..._world.riders,
-      ];
+    if (_persona.id != personaPriya.id)
+      RiderRequest(
+        id: 'r_u_priya',
+        userId: personaPriya.id,
+        name: personaPriya.name,
+        pickup: placeById('madhapur').point,
+        drop: campus.point,
+        pickupWindow: TimeWindow(demoTime(8, 5), demoTime(8, 30)),
+        gender: Gender.female,
+        reliability: 0.93,
+        recurringDays: weekdays,
+        communityId: 'northfield',
+      ),
+    if (_persona.id != personaRohit.id)
+      RiderRequest(
+        id: 'r_u_rohit',
+        userId: personaRohit.id,
+        name: personaRohit.name,
+        pickup: placeById('jubilee').point,
+        drop: campus.point,
+        pickupWindow: TimeWindow(demoTime(8, 0), demoTime(8, 25)),
+        gender: Gender.male,
+        reliability: 0.89,
+        recurringDays: weekdays,
+        communityId: 'northfield',
+      ),
+    ..._world.riders,
+  ];
 
   /// Publishes or updates the current driver's offer in memory and PostgreSQL (PS-1).
   Future<void> publishMyOffer({
@@ -607,32 +657,44 @@ class AppStore extends ChangeNotifier {
       ..womenOnly = womenOnly;
     final c = maybeClient;
     if (c != null) {
-      unawaited(c.commute
-          .publishOffer(
-            _persona.id,
-            originPlaceId: origin.id,
-            destPlaceId: drop.id,
-            departureAt: dep.toUtc(),
-            seats: seats,
-            vehicle: vehicle.name,
-            maxDetourMin: maxDetourMin,
-            womenOnly: womenOnly,
-            recurringDaysCsv: days.join(','),
-          )
-          .then((_) {}, onError: (_) {}));
+      unawaited(
+        c.commute
+            .publishOffer(
+              _persona.id,
+              originPlaceId: origin.id,
+              destPlaceId: drop.id,
+              departureAt: dep.toUtc(),
+              seats: seats,
+              vehicle: vehicle.name,
+              maxDetourMin: maxDetourMin,
+              womenOnly: womenOnly,
+              recurringDaysCsv: days.join(','),
+            )
+            .then((_) {}, onError: (_) {}),
+      );
     }
-    _notice(Icons.directions_car_rounded, 'Ride offer published',
-        '${origin.area} → ${drop.area} at ${_hhmm(dep)} ($seats seats).');
+    _notice(
+      Icons.directions_car_rounded,
+      'Ride offer published',
+      '${origin.area} → ${drop.area} at ${_hhmm(dep)} ($seats seats).',
+    );
     notifyListeners();
   }
 
   // ---- community announcements (PS-4) ----
   final List<(String, String)> announcements = [
-    ('Exam week: early rides', 'Extra 07:30 departures from Jubilee Hills, Madhapur, and Kondapur, 22–24 Dec.'),
-    ('Gate 2 pickup zone', 'Drop-offs move to Gate 2 while HITEC City main road is resurfaced.'),
+    (
+      'Exam week: early rides',
+      'Extra 07:30 departures from Jubilee Hills, Madhapur, and Kondapur, 22–24 Dec.',
+    ),
+    (
+      'Gate 2 pickup zone',
+      'Drop-offs move to Gate 2 while HITEC City main road is resurfaced.',
+    ),
   ];
 
-  bool get isAmbassador => _persona.id == personaAsha.id || _persona.id == personaKabir.id;
+  bool get isAmbassador =>
+      _persona.id == personaAsha.id || _persona.id == personaKabir.id;
 
   void postAnnouncement(String title, String body) {
     final t = title.trim();
@@ -641,9 +703,11 @@ class AppStore extends ChangeNotifier {
     announcements.insert(0, (t, b));
     final c = maybeClient;
     if (c != null) {
-      unawaited(c.community
-          .postAnnouncement(_persona.id, title: t, body: b)
-          .then((_) {}, onError: (_) {}));
+      unawaited(
+        c.community
+            .postAnnouncement(_persona.id, title: t, body: b)
+            .then((_) {}, onError: (_) {}),
+      );
     }
     _notice(Icons.campaign_rounded, 'Announcement posted', t);
     notifyListeners();
@@ -666,32 +730,36 @@ class AppStore extends ChangeNotifier {
           // Ignore any non-Hyderabad legacy offers.
           if (so.originLat < 15.0) continue;
           _world.offers.removeWhere((o) => o.id == so.offerKey);
-          _world.offers.add(DriverOffer(
-            id: so.offerKey,
-            userId: so.driverUserKey,
-            name: so.driverName,
-            origin: GeoPoint(so.originLat, so.originLng),
-            destination: GeoPoint(so.destLat, so.destLng),
-            // Keep wall-clock HH:MM consistent with demoTime() regardless of local timezone (e.g. IST).
-            departure: demoTime(so.departureAt.hour, so.departureAt.minute),
-            seats: so.seats,
-            vehicle: so.vehicle == 'bike' ? VehicleType.bike : VehicleType.car,
-            maxDetour: Duration(minutes: so.maxDetourMin),
-            reliability: 0.92,
-            gender: switch (so.gender) {
-              'female' => Gender.female,
-              'male' => Gender.male,
-              _ => Gender.undisclosed,
-            },
-            womenOnly: so.womenOnly,
-            recurringDays: so.recurringDaysCsv
-                .split(',')
-                .map((s) => int.tryParse(s.trim()))
-                .whereType<int>()
-                .toSet(),
-            kmPerLitre: so.kmPerLitre,
-            communityId: so.communitySlug,
-          ));
+          _world.offers.add(
+            DriverOffer(
+              id: so.offerKey,
+              userId: so.driverUserKey,
+              name: so.driverName,
+              origin: GeoPoint(so.originLat, so.originLng),
+              destination: GeoPoint(so.destLat, so.destLng),
+              // Keep wall-clock HH:MM consistent with demoTime() regardless of local timezone (e.g. IST).
+              departure: demoTime(so.departureAt.hour, so.departureAt.minute),
+              seats: so.seats,
+              vehicle: so.vehicle == 'bike'
+                  ? VehicleType.bike
+                  : VehicleType.car,
+              maxDetour: Duration(minutes: so.maxDetourMin),
+              reliability: 0.92,
+              gender: switch (so.gender) {
+                'female' => Gender.female,
+                'male' => Gender.male,
+                _ => Gender.undisclosed,
+              },
+              womenOnly: so.womenOnly,
+              recurringDays: so.recurringDaysCsv
+                  .split(',')
+                  .map((s) => int.tryParse(s.trim()))
+                  .whereType<int>()
+                  .toSet(),
+              kmPerLitre: so.kmPerLitre,
+              communityId: so.communitySlug,
+            ),
+          );
           _world.people.putIfAbsent(
             so.driverUserKey,
             () => Person(
@@ -713,14 +781,19 @@ class AppStore extends ChangeNotifier {
     lastSearch = sw.elapsed;
     final feasible = matches.where((m) => m.feasible).length;
     if (matches.isNotEmpty) {
-      _notice(Icons.auto_awesome_rounded, '$feasible compatible rides found',
-          'Best match: ${matches.first.offer.name.split(' ').first}, ${(matches.first.score * 100).round()}% compatible.');
+      _notice(
+        Icons.auto_awesome_rounded,
+        '$feasible compatible rides found',
+        'Best match: ${matches.first.offer.name.split(' ').first}, ${(matches.first.score * 100).round()}% compatible.',
+      );
     }
     notifyListeners();
   }
 
-  List<MatchResult> get feasibleMatches => matches.where((m) => m.feasible).toList();
-  List<MatchResult> get rejectedMatches => matches.where((m) => !m.feasible).toList();
+  List<MatchResult> get feasibleMatches =>
+      matches.where((m) => m.feasible).toList();
+  List<MatchResult> get rejectedMatches =>
+      matches.where((m) => !m.feasible).toList();
 
   void select(MatchResult m) {
     selected = m;
@@ -741,18 +814,28 @@ class AppStore extends ChangeNotifier {
   /// Confirms the selected match and fills the car's other seats.
   Future<void> confirm(MatchResult m) async {
     myMatch = m;
-    group = await engine.formGroup(m.offer, _candidateRiders.where((r) => r.vehicle == m.offer.vehicle).take(40).toList(),
-        startFrom: m.plan, keepMembers: [m]);
+    group = await engine.formGroup(
+      m.offer,
+      _candidateRiders
+          .where((r) => r.vehicle == m.offer.vehicle)
+          .take(40)
+          .toList(),
+      startFrom: m.plan,
+      keepMembers: [m],
+    );
     stage = RideStage.confirmed;
     confirmDeadlineAt = DateTime.now().add(const Duration(minutes: 30));
     rideChat
       ..clear()
-      ..add(ChatEntry(
-        senderName: m.offer.name,
-        text: 'Hey! Leaving at ${_hhmm(m.offer.departure)}. Message here when you reach the pickup point.',
-        isMe: false,
-        at: DateTime.now(),
-      ));
+      ..add(
+        ChatEntry(
+          senderName: m.offer.name,
+          text:
+              'Hey! Leaving at ${_hhmm(m.offer.departure)}. Message here when you reach the pickup point.',
+          isMe: false,
+          at: DateTime.now(),
+        ),
+      );
     _refreshFare();
     final c = maybeClient;
     if (c != null) {
@@ -762,8 +845,11 @@ class AppStore extends ChangeNotifier {
         if (_activeRideGroupId != null) _watchRideStream(_activeRideGroupId!);
       } catch (_) {}
     }
-    _notice(Icons.check_circle_rounded, 'Ride confirmed',
-        '${m.offer.name.split(' ').first} picks you up at ${_hhmm(m.pickupEta!)}. ${group!.standby.length} standby riders lined up.');
+    _notice(
+      Icons.check_circle_rounded,
+      'Ride confirmed',
+      '${m.offer.name.split(' ').first} picks you up at ${_hhmm(m.pickupEta!)}. ${group!.standby.length} standby riders lined up.',
+    );
     notifyListeners();
   }
 
@@ -776,12 +862,15 @@ class AppStore extends ChangeNotifier {
     confirmDeadlineAt = DateTime.now().add(const Duration(minutes: 30));
     rideChat
       ..clear()
-      ..add(ChatEntry(
-        senderName: offer.name,
-        text: 'Hey! Leaving at ${_hhmm(offer.departure)}. Message here when you reach the pickup point.',
-        isMe: true,
-        at: DateTime.now(),
-      ));
+      ..add(
+        ChatEntry(
+          senderName: offer.name,
+          text:
+              'Hey! Leaving at ${_hhmm(offer.departure)}. Message here when you reach the pickup point.',
+          isMe: true,
+          at: DateTime.now(),
+        ),
+      );
     _refreshFare();
     final c = maybeClient;
     if (c != null) {
@@ -814,10 +903,17 @@ class AppStore extends ChangeNotifier {
     final c = maybeClient;
     final gid = _activeRideGroupId;
     if (c != null && gid != null) {
-      unawaited(c.ride.updateTripCosts(gid, tolls: tripTolls, parking: tripParking).then((_) {}, onError: (_) {}));
+      unawaited(
+        c.ride
+            .updateTripCosts(gid, tolls: tripTolls, parking: tripParking)
+            .then((_) {}, onError: (_) {}),
+      );
     }
-    _notice(Icons.receipt_long_rounded, 'Fare split updated',
-        'Tolls ₹${tripTolls.round()}, parking ₹${tripParking.round()}. Everyone\'s share recalculated.');
+    _notice(
+      Icons.receipt_long_rounded,
+      'Fare split updated',
+      'Tolls ₹${tripTolls.round()}, parking ₹${tripParking.round()}. Everyone\'s share recalculated.',
+    );
     notifyListeners();
   }
 
@@ -832,8 +928,11 @@ class AppStore extends ChangeNotifier {
       unawaited(c.ride.reportNoShow(gid, userId).then((_) {}, onError: (_) {}));
     }
     final p = _world.people[userId];
-    _notice(Icons.person_off_rounded, 'No-show recorded',
-        '${p?.firstName ?? 'Commuter'} was marked as a no-show on their reliability score.');
+    _notice(
+      Icons.person_off_rounded,
+      'No-show recorded',
+      '${p?.firstName ?? 'Commuter'} was marked as a no-show on their reliability score.',
+    );
     notifyListeners();
   }
 
@@ -852,11 +951,23 @@ class AppStore extends ChangeNotifier {
     stage = RideStage.values[stage.index + 1];
     switch (stage) {
       case RideStage.committed:
-        _notice(Icons.handshake_rounded, 'You confirmed for 08:00', 'Everyone in the car is notified.');
+        _notice(
+          Icons.handshake_rounded,
+          'You confirmed for 08:00',
+          'Everyone in the car is notified.',
+        );
       case RideStage.approaching:
-        _notice(Icons.near_me_rounded, '${driverPerson.firstName} is 4 min away', 'Ride code $rideCode. Share it at pickup.');
+        _notice(
+          Icons.near_me_rounded,
+          '${driverPerson.firstName} is 4 min away',
+          'Ride code $rideCode. Share it at pickup.',
+        );
       case RideStage.started:
-        _notice(Icons.route_rounded, 'Ride started', 'Live trip shared with your emergency contact.');
+        _notice(
+          Icons.route_rounded,
+          'Ride started',
+          'Live trip shared with your emergency contact.',
+        );
       case RideStage.completed:
         _completeRide();
       case RideStage.confirmed:
@@ -875,13 +986,18 @@ class AppStore extends ChangeNotifier {
   /// A rider in my car drops out: rebuild the trip, refill from standby.
   Future<void> simulateRiderCancels() async {
     final g = group!;
-    final others = g.members.where((m) => m.rider.userId != _persona.id).toList();
+    final others = g.members
+        .where((m) => m.rider.userId != _persona.id)
+        .toList();
     if (others.isEmpty) return;
     final leaving = others.first;
     final sw = Stopwatch()..start();
     final before = g.members.map((m) => m.rider.id).toSet();
     group = await engine.handleRiderCancellation(g, leaving.rider.id);
-    final joined = group!.members.where((m) => !before.contains(m.rider.id)).map((m) => m.rider.name).toList();
+    final joined = group!.members
+        .where((m) => !before.contains(m.rider.id))
+        .map((m) => m.rider.name)
+        .toList();
     lastBackup = BackupOutcome(
       cancelledName: leaving.rider.name,
       driverCancelled: false,
@@ -889,11 +1005,19 @@ class AppStore extends ChangeNotifier {
       searchTime: sw.elapsed,
     );
     if (myMatch != null) {
-      myMatch = group!.members.firstWhere((m) => m.rider.userId == _persona.id, orElse: () => myMatch!);
+      myMatch = group!.members.firstWhere(
+        (m) => m.rider.userId == _persona.id,
+        orElse: () => myMatch!,
+      );
     }
     _refreshFare();
-    _notice(Icons.sync_rounded, '${leaving.rider.name.split(' ').first} cancelled',
-        joined.isEmpty ? 'Your ride still goes. Fares updated.' : '${joined.first.split(' ').first} took the free seat from standby.');
+    _notice(
+      Icons.sync_rounded,
+      '${leaving.rider.name.split(' ').first} cancelled',
+      joined.isEmpty
+          ? 'Your ride still goes. Fares updated.'
+          : '${joined.first.split(' ').first} took the free seat from standby.',
+    );
     notifyListeners();
   }
 
@@ -930,7 +1054,10 @@ class AppStore extends ChangeNotifier {
     final g = group!;
     final cancelled = g.plan.offer;
     final sw = Stopwatch()..start();
-    final res = await engine.handleDriverCancellation(g, offers.where((o) => o.userId != _persona.id).toList());
+    final res = await engine.handleDriverCancellation(
+      g,
+      offers.where((o) => o.userId != _persona.id).toList(),
+    );
     MatchResult? mine;
     for (final m in res.reassigned) {
       if (m.rider.userId == _persona.id) mine = m;
@@ -943,14 +1070,23 @@ class AppStore extends ChangeNotifier {
     );
     if (mine != null) {
       myMatch = mine;
-      group = await engine.formGroup(mine.offer, _candidateRiders.take(40).toList(),
-          startFrom: mine.plan, keepMembers: [mine]);
+      group = await engine.formGroup(
+        mine.offer,
+        _candidateRiders.take(40).toList(),
+        startFrom: mine.plan,
+        keepMembers: [mine],
+      );
       stage = RideStage.confirmed;
       _refreshFare();
     }
     reliabilityEventsFor[cancelled.userId] = ReliabilityEventType.cancelledLate;
-    _notice(Icons.sync_rounded, '${cancelled.name.split(' ').first} cancelled',
-        mine == null ? 'No backup found yet. We will keep looking.' : 'Backup: ${mine.offer.name.split(' ').first} picks you up at ${_hhmm(mine.pickupEta!)}.');
+    _notice(
+      Icons.sync_rounded,
+      '${cancelled.name.split(' ').first} cancelled',
+      mine == null
+          ? 'No backup found yet. We will keep looking.'
+          : 'Backup: ${mine.offer.name.split(' ').first} picks you up at ${_hhmm(mine.pickupEta!)}.',
+    );
     notifyListeners();
   }
 
@@ -984,15 +1120,21 @@ class AppStore extends ChangeNotifier {
     _following = true;
     try {
       if (isDriver) {
-        _notice(Icons.sync_rounded, 'Ride cancelled',
-            'Your riders were moved to backup drivers automatically.');
+        _notice(
+          Icons.sync_rounded,
+          'Ride cancelled',
+          'Your riders were moved to backup drivers automatically.',
+        );
         resetRide();
         return;
       }
       final next = await c.ride.getActiveRide(_persona.id);
       if (next == null) {
-        _notice(Icons.sync_rounded, '${cancelled.driver.name.split(' ').first} cancelled',
-            'No backup found yet. We will keep looking.');
+        _notice(
+          Icons.sync_rounded,
+          '${cancelled.driver.name.split(' ').first} cancelled',
+          'No backup found yet. We will keep looking.',
+        );
         notifyListeners();
         return;
       }
@@ -1028,10 +1170,15 @@ class AppStore extends ChangeNotifier {
       await _simulateDriverCancelsLocally();
     } else {
       myMatch = mine;
-      group = await engine.formGroup(mine.offer, _candidateRiders.take(40).toList(),
-          startFrom: mine.plan, keepMembers: [mine]);
+      group = await engine.formGroup(
+        mine.offer,
+        _candidateRiders.take(40).toList(),
+        startFrom: mine.plan,
+        keepMembers: [mine],
+      );
       stage = RideStage.confirmed;
-      reliabilityEventsFor[cancelledUserId] = ReliabilityEventType.cancelledLate;
+      reliabilityEventsFor[cancelledUserId] =
+          ReliabilityEventType.cancelledLate;
       lastBackup = BackupOutcome(
         cancelledName: cancelledName,
         driverCancelled: true,
@@ -1040,8 +1187,11 @@ class AppStore extends ChangeNotifier {
         live: true,
       );
       _refreshFare();
-      _notice(Icons.sync_rounded, '${cancelledName.split(' ').first} cancelled',
-          'Backup: ${mine.offer.name.split(' ').first} picks you up at ${_hhmm(mine.pickupEta!)}.');
+      _notice(
+        Icons.sync_rounded,
+        '${cancelledName.split(' ').first} cancelled',
+        'Backup: ${mine.offer.name.split(' ').first} picks you up at ${_hhmm(mine.pickupEta!)}.',
+      );
     }
     final gid = next.group.id;
     if (gid != null) {
@@ -1055,13 +1205,14 @@ class AppStore extends ChangeNotifier {
   }
 
   /// Sends a recorded WAV clip to Gnani via the server and applies the result.
-  Future<api.VoiceCommandDto> voiceCommand(Uint8List wav) =>
-      _runVoice((c, gid) => c.voice.command(
-            ByteData.sublistView(wav),
-            'command.wav',
-            _persona.id,
-            gid,
-          ));
+  Future<api.VoiceCommandDto> voiceCommand(Uint8List wav) => _runVoice(
+    (c, gid) => c.voice.command(
+      ByteData.sublistView(wav),
+      'command.wav',
+      _persona.id,
+      gid,
+    ),
+  );
 
   /// Typed fallback for noisy venues; same intents as the mic.
   Future<api.VoiceCommandDto> typedCommand(String text) =>
@@ -1090,8 +1241,11 @@ class AppStore extends ChangeNotifier {
       switch (r.intent) {
         case 'driverCancel':
           if (isDriver) {
-            _notice(Icons.sync_rounded, 'You cancelled today\'s drive',
-                'Your riders were moved to backup drivers automatically.');
+            _notice(
+              Icons.sync_rounded,
+              'You cancelled today\'s drive',
+              'Your riders were moved to backup drivers automatically.',
+            );
             resetRide();
           } else if (r.backup?.newRide != null) {
             await _adoptServerRide(
@@ -1134,31 +1288,43 @@ class AppStore extends ChangeNotifier {
     final share = myShare;
     final km = share?.inCarKm ?? 0;
     final soloCost = km / 15 * petrolPricePerLitre + 50; // own car + parking
-    final saved = (soloCost - (share?.totalRupees ?? 0)).clamp(0, double.infinity);
+    final saved = (soloCost - (share?.totalRupees ?? 0)).clamp(
+      0,
+      double.infinity,
+    );
     savedRupees += saved.round();
     sharedKm += km;
     streakDays += 1;
     ridesThisWeek += 1;
-    lastRidePoints = 50 + (streakDays % 5 == 0 ? 100 : 0); // completion-based, streak bonus every 5 days
+    lastRidePoints =
+        50 +
+        (streakDays % 5 == 0
+            ? 100
+            : 0); // completion-based, streak bonus every 5 days
     if (appliedReferralCode != null && !referralBonusClaimed) {
       referralBonusClaimed = true;
       lastRidePoints += 150;
-      _notice(Icons.card_giftcard_rounded, '+150 referral bonus unlocked',
-          'Rewarded on your first completed ride with code $appliedReferralCode.');
+      _notice(
+        Icons.card_giftcard_rounded,
+        '+150 referral bonus unlocked',
+        'Rewarded on your first completed ride with code $appliedReferralCode.',
+      );
     }
     points += lastRidePoints;
     _events.add(ReliabilityEvent(ReliabilityEventType.onTime, demoTime(9, 0)));
     reliability = const ReliabilityScorer().score(_events);
     if (group != null) {
-      _pastHistory.add(CommuteHistoryEntry(
-        partnerUserId: driverPerson.id,
-        partnerName: driverPerson.name,
-        completedAt: demoTime(9, 0),
-        weekday: demoTime(9, 0).weekday,
-        routeOverlap: myMatch?.routeOverlap ?? 0.94,
-        partnerReliability: group!.plan.offer.reliability,
-        sameCommunity: communityVerified,
-      ));
+      _pastHistory.add(
+        CommuteHistoryEntry(
+          partnerUserId: driverPerson.id,
+          partnerName: driverPerson.name,
+          completedAt: demoTime(9, 0),
+          weekday: demoTime(9, 0).weekday,
+          routeOverlap: myMatch?.routeOverlap ?? 0.94,
+          partnerReliability: group!.plan.offer.reliability,
+          sameCommunity: communityVerified,
+        ),
+      );
     }
     if (!isDriver && share != null && share.totalRupees > 0) {
       payments.insert(
@@ -1172,7 +1338,11 @@ class AppStore extends ChangeNotifier {
         ),
       );
     }
-    _notice(Icons.emoji_events_rounded, '+$lastRidePoints points', 'Ride complete. Streak: $streakDays days.');
+    _notice(
+      Icons.emoji_events_rounded,
+      '+$lastRidePoints points',
+      'Ride complete. Streak: $streakDays days.',
+    );
   }
 
   void rate(int stars) {
@@ -1180,7 +1350,9 @@ class AppStore extends ChangeNotifier {
     final c = maybeClient;
     final gid = _activeRideGroupId;
     if (c != null && gid != null) {
-      unawaited(c.ride.rateRide(gid, _persona.id, stars).then((_) {}, onError: (_) {}));
+      unawaited(
+        c.ride.rateRide(gid, _persona.id, stars).then((_) {}, onError: (_) {}),
+      );
     }
     notifyListeners();
   }
@@ -1214,7 +1386,11 @@ class AppStore extends ChangeNotifier {
     if (c != null && p.serverId != null) {
       unawaited(c.wallet.markPaid(p.serverId!).then((_) {}, onError: (_) {}));
     }
-    _notice(Icons.payments_rounded, 'Marked paid', '₹${p.amount} to ${p.payee.firstName}. You confirmed this yourself.');
+    _notice(
+      Icons.payments_rounded,
+      'Marked paid',
+      '₹${p.amount} to ${p.payee.firstName}. You confirmed this yourself.',
+    );
     notifyListeners();
   }
 
@@ -1232,9 +1408,17 @@ class AppStore extends ChangeNotifier {
     p.disputeReason = reason;
     final c = maybeClient;
     if (c != null && p.serverId != null) {
-      unawaited(c.wallet.raiseDispute(p.serverId!, reason).then((_) {}, onError: (_) {}));
+      unawaited(
+        c.wallet
+            .raiseDispute(p.serverId!, reason)
+            .then((_) {}, onError: (_) {}),
+      );
     }
-    _notice(Icons.flag_rounded, 'Fare concern raised', 'We sent it to ${p.payee.firstName} with the full breakdown.');
+    _notice(
+      Icons.flag_rounded,
+      'Fare concern raised',
+      'We sent it to ${p.payee.firstName} with the full breakdown.',
+    );
     notifyListeners();
   }
 
@@ -1249,13 +1433,21 @@ class AppStore extends ChangeNotifier {
     p.adjustmentNote = note;
     final c = maybeClient;
     if (c != null && p.serverId != null) {
-      unawaited(c.wallet
-          .refundOrAdjust(p.serverId!, adjustedAmount: adjustedAmount, note: note)
-          .then((_) {}, onError: (_) {}));
+      unawaited(
+        c.wallet
+            .refundOrAdjust(
+              p.serverId!,
+              adjustedAmount: adjustedAmount,
+              note: note,
+            )
+            .then((_) {}, onError: (_) {}),
+      );
     }
-    _notice(Icons.currency_rupee_rounded,
-        p.status == PaymentStatus.refunded ? 'Fare refunded' : 'Fare adjusted',
-        note);
+    _notice(
+      Icons.currency_rupee_rounded,
+      p.status == PaymentStatus.refunded ? 'Fare refunded' : 'Fare adjusted',
+      note,
+    );
     notifyListeners();
   }
 
@@ -1279,10 +1471,10 @@ class AppStore extends ChangeNotifier {
 
   /// Pattern-based personalised partner recommendations (PS-1 & PS-5).
   List<PartnerRecommendation> get recommendations => engine.recommendPartners(
-        _pastHistory.where((h) => h.partnerUserId != _persona.id).toList(),
-        preferredDays: commute.days,
-        limit: 3,
-      );
+    _pastHistory.where((h) => h.partnerUserId != _persona.id).toList(),
+    preferredDays: commute.days,
+    limit: 3,
+  );
 
   /// Commuter demand density by area computed from seeded offers & requests (PS-4).
   Map<String, double> get areaDemand {
@@ -1303,7 +1495,8 @@ class AppStore extends ChangeNotifier {
       }
       counts[nearest.area] = (counts[nearest.area] ?? 0) + 1;
     }
-    final sorted = counts.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+    final sorted = counts.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
     final top = sorted.take(4).toList();
     final maxVal = top.isEmpty ? 1 : top.first.value;
     return {for (final e in top) e.key: (e.value / maxVal).clamp(0.15, 1.0)};
@@ -1317,10 +1510,17 @@ class AppStore extends ChangeNotifier {
     referralBonusClaimed = false;
     final c = maybeClient;
     if (c != null) {
-      unawaited(c.community.applyReferralCode(_persona.id, cleaned).then((_) {}, onError: (_) {}));
+      unawaited(
+        c.community
+            .applyReferralCode(_persona.id, cleaned)
+            .then((_) {}, onError: (_) {}),
+      );
     }
-    _notice(Icons.card_giftcard_rounded, 'Referral code applied',
-        'Complete your next shared ride to unlock +150 points for you and your friend.');
+    _notice(
+      Icons.card_giftcard_rounded,
+      'Referral code applied',
+      'Complete your next shared ride to unlock +150 points for you and your friend.',
+    );
     notifyListeners();
     return true;
   }
@@ -1330,16 +1530,30 @@ class AppStore extends ChangeNotifier {
       ..clear()
       ..addAll([
         for (var i = 0; i < 14; i++)
-          ReliabilityEvent(ReliabilityEventType.onTime, DateTime(2026, 11, 3 + i)),
+          ReliabilityEvent(
+            ReliabilityEventType.onTime,
+            DateTime(2026, 11, 3 + i),
+          ),
         ReliabilityEvent(ReliabilityEventType.late, DateTime(2026, 11, 19)),
-        ReliabilityEvent(ReliabilityEventType.emergency, DateTime(2026, 11, 24)),
-        ReliabilityEvent(ReliabilityEventType.cancelledEarly, DateTime(2026, 12, 2)),
+        ReliabilityEvent(
+          ReliabilityEventType.emergency,
+          DateTime(2026, 11, 24),
+        ),
+        ReliabilityEvent(
+          ReliabilityEventType.cancelledEarly,
+          DateTime(2026, 12, 2),
+        ),
         for (var i = 0; i < 6; i++)
-          ReliabilityEvent(ReliabilityEventType.onTime, DateTime(2026, 12, 9 + i)),
+          ReliabilityEvent(
+            ReliabilityEventType.onTime,
+            DateTime(2026, 12, 9 + i),
+          ),
         ReliabilityEvent(ReliabilityEventType.late, DateTime(2026, 12, 17)),
       ]);
     reliability = const ReliabilityScorer().score(_events);
-    points = _persona.id == 'u_asha' ? 3460 : (_persona.id == 'u_priya' ? 980 : 1240);
+    points = _persona.id == 'u_asha'
+        ? 3460
+        : (_persona.id == 'u_priya' ? 980 : 1240);
     streakDays = _persona.id == 'u_asha' ? 18 : 6;
     savedRupees = _persona.id == 'u_asha' ? 6420 : 2870;
     sharedKm = _persona.id == 'u_asha' ? 1260 : 342;
@@ -1371,40 +1585,91 @@ class AppStore extends ChangeNotifier {
     payments
       ..clear()
       ..addAll([
-        Payment(id: 'p1', rideLabel: 'Jubilee Hills → HITEC City', payee: personaAsha, amount: 54,
-            at: DateTime(2026, 12, 18, 9), status: PaymentStatus.paid),
-        Payment(id: 'p2', rideLabel: 'Jubilee Hills → HITEC City', payee: personaKabir, amount: 59,
-            at: DateTime(2026, 12, 17, 9), status: PaymentStatus.paid),
-        Payment(id: 'p3', rideLabel: 'HITEC City → Jubilee Hills', payee: personaAsha, amount: 56,
-            at: DateTime(2026, 12, 16, 19), status: PaymentStatus.refunded),
+        Payment(
+          id: 'p1',
+          rideLabel: 'Jubilee Hills → HITEC City',
+          payee: personaAsha,
+          amount: 54,
+          at: DateTime(2026, 12, 18, 9),
+          status: PaymentStatus.paid,
+        ),
+        Payment(
+          id: 'p2',
+          rideLabel: 'Jubilee Hills → HITEC City',
+          payee: personaKabir,
+          amount: 59,
+          at: DateTime(2026, 12, 17, 9),
+          status: PaymentStatus.paid,
+        ),
+        Payment(
+          id: 'p3',
+          rideLabel: 'HITEC City → Jubilee Hills',
+          payee: personaAsha,
+          amount: 56,
+          at: DateTime(2026, 12, 16, 19),
+          status: PaymentStatus.refunded,
+        ),
       ]);
   }
 
   List<Achievement> get badges => [
-        const Achievement('first', 'First shared ride', 'Completed your first ride', Icons.flag_rounded, 1),
-        Achievement('streak5', '5-day streak', 'Shared commute 5 days in a row', Icons.local_fire_department_rounded,
-            (streakDays / 5).clamp(0, 1).toDouble()),
-        Achievement('km500', '500 shared km', '${sharedKm.round()} of 500 km', Icons.timeline_rounded,
-            (sharedKm / 500).clamp(0, 1).toDouble()),
-        Achievement('green', '50 kg CO₂ avoided', '${co2SavedKg.toStringAsFixed(0)} of 50 kg', Icons.eco_rounded,
-            (co2SavedKg / 50).clamp(0, 1).toDouble()),
-        Achievement('reliable', 'Always on time', 'Reliability 90% or more', Icons.verified_user_rounded,
-            (reliability.score / 0.9).clamp(0, 1).toDouble()),
-        Achievement('connector', 'Connector', '$referralsRode of 5 friends rode', Icons.group_add_rounded,
-            (referralsRode / 5).clamp(0, 1).toDouble()),
-      ];
+    const Achievement(
+      'first',
+      'First shared ride',
+      'Completed your first ride',
+      Icons.flag_rounded,
+      1,
+    ),
+    Achievement(
+      'streak5',
+      '5-day streak',
+      'Shared commute 5 days in a row',
+      Icons.local_fire_department_rounded,
+      (streakDays / 5).clamp(0, 1).toDouble(),
+    ),
+    Achievement(
+      'km500',
+      '500 shared km',
+      '${sharedKm.round()} of 500 km',
+      Icons.timeline_rounded,
+      (sharedKm / 500).clamp(0, 1).toDouble(),
+    ),
+    Achievement(
+      'green',
+      '50 kg CO₂ avoided',
+      '${co2SavedKg.toStringAsFixed(0)} of 50 kg',
+      Icons.eco_rounded,
+      (co2SavedKg / 50).clamp(0, 1).toDouble(),
+    ),
+    Achievement(
+      'reliable',
+      'Always on time',
+      'Reliability 90% or more',
+      Icons.verified_user_rounded,
+      (reliability.score / 0.9).clamp(0, 1).toDouble(),
+    ),
+    Achievement(
+      'connector',
+      'Connector',
+      '$referralsRode of 5 friends rode',
+      Icons.group_add_rounded,
+      (referralsRode / 5).clamp(0, 1).toDouble(),
+    ),
+  ];
 
   List<LeaderRow> get leaderboard {
-    final rows = <LeaderRow>[
-      const LeaderRow('Asha Menon', 'AM', 3460),
-      const LeaderRow('Kabir Shah', 'KS', 2210),
-      const LeaderRow('Meera Gupta', 'MG', 1910),
-      const LeaderRow('Arjun Reddy', 'AR', 1505),
-      const LeaderRow('Priya Raman', 'PR', 980),
-      const LeaderRow('Rohit Naidu', 'RN', 1240),
-      const LeaderRow('Zoya Khan', 'ZK', 860),
-    ].where((r) => r.name != _persona.name).toList()
-      ..add(LeaderRow(_persona.name, _persona.initials, points, isMe: true));
+    final rows =
+        <LeaderRow>[
+          const LeaderRow('Asha Menon', 'AM', 3460),
+          const LeaderRow('Kabir Shah', 'KS', 2210),
+          const LeaderRow('Meera Gupta', 'MG', 1910),
+          const LeaderRow('Arjun Reddy', 'AR', 1505),
+          const LeaderRow('Priya Raman', 'PR', 980),
+          const LeaderRow('Rohit Naidu', 'RN', 1240),
+          const LeaderRow('Zoya Khan', 'ZK', 860),
+        ].where((r) => r.name != _persona.name).toList()..add(
+          LeaderRow(_persona.name, _persona.initials, points, isMe: true),
+        );
     rows.sort((a, b) => b.points.compareTo(a.points));
     return rows;
   }
@@ -1418,11 +1683,17 @@ class AppStore extends ChangeNotifier {
     redemptions.insert(0, RedemptionItem(title, cost, DateTime.now()));
     final c = maybeClient;
     if (c != null) {
-      unawaited(c.rewards
-          .redeemReward(_persona.id, rewardTitle: title, cost: cost)
-          .then((_) {}, onError: (_) {}));
+      unawaited(
+        c.rewards
+            .redeemReward(_persona.id, rewardTitle: title, cost: cost)
+            .then((_) {}, onError: (_) {}),
+      );
     }
-    _notice(Icons.redeem_rounded, 'Reward redeemed', '$cost points used for $title. Demo reward, no real voucher issued.');
+    _notice(
+      Icons.redeem_rounded,
+      'Reward redeemed',
+      '$cost points used for $title. Demo reward, no real voucher issued.',
+    );
     notifyListeners();
     return cost;
   }
@@ -1449,7 +1720,7 @@ class AppStore extends ChangeNotifier {
 /// Makes the store available to every screen.
 class StoreScope extends InheritedNotifier<AppStore> {
   const StoreScope({super.key, required AppStore store, required super.child})
-      : super(notifier: store);
+    : super(notifier: store);
 
   static AppStore of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<StoreScope>()!.notifier!;

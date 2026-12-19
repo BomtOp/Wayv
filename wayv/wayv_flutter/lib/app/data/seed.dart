@@ -25,15 +25,55 @@ const campus = Place(
 );
 
 const places = <Place>[
-  Place('jubilee', 'Jubilee Hills Checkpost', 'Jubilee Hills', GeoPoint(17.4286, 78.4128)),
-  Place('banjara', 'Banjara Hills Rd No. 12', 'Banjara Hills', GeoPoint(17.4126, 78.4398)),
-  Place('madhapur', 'Madhapur Cyber Towers', 'Madhapur', GeoPoint(17.4483, 78.3915)),
-  Place('begumpet', 'Panjagutta / Begumpet', 'Begumpet', GeoPoint(17.4375, 78.4482)),
-  Place('kondapur', 'Kondapur Junction', 'Kondapur', GeoPoint(17.4600, 78.3646)),
-  Place('gachibowli', 'Gachibowli Circle', 'Gachibowli', GeoPoint(17.4401, 78.3489)),
-  Place('kphb', 'Kukatpally KPHB Phase 1', 'Kukatpally', GeoPoint(17.4948, 78.3996)),
+  Place(
+    'jubilee',
+    'Jubilee Hills Checkpost',
+    'Jubilee Hills',
+    GeoPoint(17.4286, 78.4128),
+  ),
+  Place(
+    'banjara',
+    'Banjara Hills Rd No. 12',
+    'Banjara Hills',
+    GeoPoint(17.4126, 78.4398),
+  ),
+  Place(
+    'madhapur',
+    'Madhapur Cyber Towers',
+    'Madhapur',
+    GeoPoint(17.4483, 78.3915),
+  ),
+  Place(
+    'begumpet',
+    'Panjagutta / Begumpet',
+    'Begumpet',
+    GeoPoint(17.4375, 78.4482),
+  ),
+  Place(
+    'kondapur',
+    'Kondapur Junction',
+    'Kondapur',
+    GeoPoint(17.4600, 78.3646),
+  ),
+  Place(
+    'gachibowli',
+    'Gachibowli Circle',
+    'Gachibowli',
+    GeoPoint(17.4401, 78.3489),
+  ),
+  Place(
+    'kphb',
+    'Kukatpally KPHB Phase 1',
+    'Kukatpally',
+    GeoPoint(17.4948, 78.3996),
+  ),
   Place('miyapur', 'Miyapur X Roads', 'Miyapur', GeoPoint(17.4968, 78.3614)),
-  Place('findist', 'Financial District Waverock', 'Financial District', GeoPoint(17.4193, 78.3404)),
+  Place(
+    'findist',
+    'Financial District Waverock',
+    'Financial District',
+    GeoPoint(17.4193, 78.3404),
+  ),
   campus,
 ];
 
@@ -212,64 +252,114 @@ class SeedWorld {
 SeedWorld buildSeedWorld() {
   final rnd = math.Random(42);
   final people = <String, Person>{
-    for (final p in [personaRohit, personaAsha, personaPriya, personaKabir]) p.id: p,
+    for (final p in [personaRohit, personaAsha, personaPriya, personaKabir])
+      p.id: p,
   };
   final offers = <DriverOffer>[];
   final riders = <RiderRequest>[];
 
   // Named drivers. Asha (Banjara Hills -> HITEC City) passes right by Rohit
   // (Jubilee Hills) and Priya (Madhapur); Kabir (Begumpet) is the backup.
-  offers.add(DriverOffer(
-    id: 'o_asha',
-    userId: personaAsha.id,
-    name: personaAsha.name,
-    origin: placeById('banjara').point,
-    destination: campus.point,
-    departure: demoTime(8, 0),
-    seats: 3,
-    reliability: 0.96,
-    gender: Gender.female,
-    maxDetour: const Duration(minutes: 9),
-    recurringDays: weekdays,
-    kmPerLitre: 19,
-    communityId: 'northfield',
-  ));
-  offers.add(DriverOffer(
-    id: 'o_kabir',
-    userId: personaKabir.id,
-    name: personaKabir.name,
-    origin: placeById('begumpet').point,
-    destination: campus.point,
-    departure: demoTime(8, 5),
-    seats: 3,
-    reliability: 0.91,
-    gender: Gender.male,
-    maxDetour: const Duration(minutes: 10),
-    recurringDays: weekdays,
-    kmPerLitre: 17,
-    communityId: 'northfield',
-  ));
+  offers.add(
+    DriverOffer(
+      id: 'o_asha',
+      userId: personaAsha.id,
+      name: personaAsha.name,
+      origin: placeById('banjara').point,
+      destination: campus.point,
+      departure: demoTime(8, 0),
+      seats: 3,
+      reliability: 0.96,
+      gender: Gender.female,
+      maxDetour: const Duration(minutes: 9),
+      recurringDays: weekdays,
+      kmPerLitre: 19,
+      communityId: 'northfield',
+    ),
+  );
+  offers.add(
+    DriverOffer(
+      id: 'o_kabir',
+      userId: personaKabir.id,
+      name: personaKabir.name,
+      origin: placeById('begumpet').point,
+      destination: campus.point,
+      departure: demoTime(8, 5),
+      seats: 3,
+      reliability: 0.91,
+      gender: Gender.male,
+      maxDetour: const Duration(minutes: 10),
+      recurringDays: weekdays,
+      kmPerLitre: 17,
+      communityId: 'northfield',
+    ),
+  );
 
   const first = [
-    'Ananya', 'Arjun', 'Diya', 'Ishaan', 'Kavya', 'Meera', 'Nikhil', 'Rahul',
-    'Sneha', 'Tanvi', 'Varun', 'Zoya', 'Aditya', 'Bhavna', 'Chirag', 'Deepa',
-    'Farhan', 'Gauri', 'Harsh', 'Isha', 'Jay', 'Kiran', 'Lakshmi', 'Manav',
-    'Neha', 'Om', 'Pooja', 'Rhea', 'Sahil', 'Tara',
+    'Ananya',
+    'Arjun',
+    'Diya',
+    'Ishaan',
+    'Kavya',
+    'Meera',
+    'Nikhil',
+    'Rahul',
+    'Sneha',
+    'Tanvi',
+    'Varun',
+    'Zoya',
+    'Aditya',
+    'Bhavna',
+    'Chirag',
+    'Deepa',
+    'Farhan',
+    'Gauri',
+    'Harsh',
+    'Isha',
+    'Jay',
+    'Kiran',
+    'Lakshmi',
+    'Manav',
+    'Neha',
+    'Om',
+    'Pooja',
+    'Rhea',
+    'Sahil',
+    'Tara',
   ];
   const last = [
-    'Iyer', 'Reddy', 'Kapoor', 'Nair', 'Rao', 'Gupta', 'Das', 'Pillai',
-    'Joshi', 'Bose', 'Khan', 'Shetty', 'Verma', 'Hegde', 'Kulkarni',
+    'Iyer',
+    'Reddy',
+    'Kapoor',
+    'Nair',
+    'Rao',
+    'Gupta',
+    'Das',
+    'Pillai',
+    'Joshi',
+    'Bose',
+    'Khan',
+    'Shetty',
+    'Verma',
+    'Hegde',
+    'Kulkarni',
   ];
   const cars = [
-    'Honda City', 'Tata Nexon', 'Hyundai Creta', 'Maruti Baleno',
-    'Kia Seltos', 'Tata Tiago EV', 'Maruti Wagon R',
+    'Honda City',
+    'Tata Nexon',
+    'Hyundai Creta',
+    'Maruti Baleno',
+    'Kia Seltos',
+    'Tata Tiago EV',
+    'Maruti Wagon R',
   ];
   const bikes = ['Honda Activa', 'TVS Jupiter', 'Ather 450X', 'Bajaj Pulsar'];
   final origins = places.where((p) => p.id != 'campus').toList();
 
   GeoPoint jitter(GeoPoint p, double meters) {
     final dLat = (rnd.nextDouble() * 2 - 1) * meters / 111000;
-    final dLng = (rnd.nextDouble() * 2 - 1) *
+    final dLng =
+        (rnd.nextDouble() * 2 - 1) *
         meters /
         (111000 * math.cos(p.lat * math.pi / 180));
     return GeoPoint(p.lat + dLat, p.lng + dLng);
@@ -304,39 +394,43 @@ SeedWorld buildSeedWorld() {
           : null,
     );
     if (isDriver) {
-      offers.add(DriverOffer(
-        id: 'o_$id',
-        userId: id,
-        name: name,
-        origin: start,
-        destination: jitter(campus.point, 250),
-        departure: dep,
-        seats: bike ? 1 : 2 + rnd.nextInt(2),
-        vehicle: bike ? VehicleType.bike : VehicleType.car,
-        reliability: 0.72 + rnd.nextDouble() * 0.26,
-        gender: gender,
-        maxDetour: Duration(minutes: 6 + rnd.nextInt(6)),
-        recurringDays: rnd.nextBool() ? weekdays : const {1, 3, 5},
-        kmPerLitre: bike ? 45 : 14 + rnd.nextInt(6).toDouble(),
-        communityId: i % 5 != 0 ? 'northfield' : 'hitec_corridor',
-      ));
-    } else {
-      riders.add(RiderRequest(
-        id: 'r_$id',
-        userId: id,
-        name: name,
-        pickup: start,
-        drop: jitter(campus.point, 250),
-        pickupWindow: TimeWindow(
-          dep.subtract(const Duration(minutes: 10)),
-          dep.add(const Duration(minutes: 15)),
+      offers.add(
+        DriverOffer(
+          id: 'o_$id',
+          userId: id,
+          name: name,
+          origin: start,
+          destination: jitter(campus.point, 250),
+          departure: dep,
+          seats: bike ? 1 : 2 + rnd.nextInt(2),
+          vehicle: bike ? VehicleType.bike : VehicleType.car,
+          reliability: 0.72 + rnd.nextDouble() * 0.26,
+          gender: gender,
+          maxDetour: Duration(minutes: 6 + rnd.nextInt(6)),
+          recurringDays: rnd.nextBool() ? weekdays : const {1, 3, 5},
+          kmPerLitre: bike ? 45 : 14 + rnd.nextInt(6).toDouble(),
+          communityId: i % 5 != 0 ? 'northfield' : 'hitec_corridor',
         ),
-        reliability: 0.7 + rnd.nextDouble() * 0.28,
-        gender: gender,
-        recurringDays: rnd.nextBool() ? weekdays : const {2, 4},
-        vehicle: bike ? VehicleType.bike : VehicleType.car,
-        communityId: i % 5 != 0 ? 'northfield' : 'hitec_corridor',
-      ));
+      );
+    } else {
+      riders.add(
+        RiderRequest(
+          id: 'r_$id',
+          userId: id,
+          name: name,
+          pickup: start,
+          drop: jitter(campus.point, 250),
+          pickupWindow: TimeWindow(
+            dep.subtract(const Duration(minutes: 10)),
+            dep.add(const Duration(minutes: 15)),
+          ),
+          reliability: 0.7 + rnd.nextDouble() * 0.28,
+          gender: gender,
+          recurringDays: rnd.nextBool() ? weekdays : const {2, 4},
+          vehicle: bike ? VehicleType.bike : VehicleType.car,
+          communityId: i % 5 != 0 ? 'northfield' : 'hitec_corridor',
+        ),
+      );
     }
   }
   return SeedWorld(people, offers, riders);

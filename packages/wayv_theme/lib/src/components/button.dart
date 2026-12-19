@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -35,11 +37,19 @@ class WayvButton extends StatefulWidget {
   State<WayvButton> createState() => _WayvButtonState();
 }
 
-class _WayvButtonState extends State<WayvButton> with SingleTickerProviderStateMixin {
-  late final AnimationController _scale = AnimationController.unbounded(vsync: this, value: 1);
+class _WayvButtonState extends State<WayvButton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _scale = AnimationController.unbounded(
+    vsync: this,
+    value: 1,
+  );
   bool _busy = false;
 
-  static const _spring = SpringDescription(mass: 1, stiffness: 520, damping: 22);
+  static const _spring = SpringDescription(
+    mass: 1,
+    stiffness: 520,
+    damping: 22,
+  );
 
   bool get _enabled => widget.onPressed != null && !_busy;
 
@@ -48,14 +58,16 @@ class _WayvButtonState extends State<WayvButton> with SingleTickerProviderStateM
       _scale.value = 1;
       return;
     }
-    _scale.animateWith(SpringSimulation(_spring, _scale.value, target, _scale.velocity));
+    _scale.animateWith(
+      SpringSimulation(_spring, _scale.value, target, _scale.velocity),
+    );
   }
 
   Future<void> _handleTap() async {
     if (!_enabled) return;
     if (widget.variant == WayvButtonVariant.primary ||
         widget.variant == WayvButtonVariant.danger) {
-      HapticFeedback.lightImpact();
+      unawaited(HapticFeedback.lightImpact());
     }
     setState(() => _busy = true);
     try {
@@ -100,12 +112,13 @@ class _WayvButtonState extends State<WayvButton> with SingleTickerProviderStateM
               widget.compact ? widget.label : widget.label.toUpperCase(),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: (widget.compact ? WayvText.bodyStrong : WayvText.button).copyWith(
-                color: fg,
-                decoration: ghost ? TextDecoration.underline : null,
-                decorationColor: WayvColors.cyan,
-                decorationThickness: 2.5,
-              ),
+              style: (widget.compact ? WayvText.bodyStrong : WayvText.button)
+                  .copyWith(
+                    color: fg,
+                    decoration: ghost ? TextDecoration.underline : null,
+                    decorationColor: WayvColors.cyan,
+                    decorationThickness: 2.5,
+                  ),
             ),
           ),
       ],
@@ -128,22 +141,35 @@ class _WayvButtonState extends State<WayvButton> with SingleTickerProviderStateM
             animation: _scale,
             builder: (context, child) {
               // 0 at rest, 1 fully pressed into the shadow.
-              final press = ((1 - _scale.value) / (1 - WayvMotion.pressScale)).clamp(-0.4, 1.2);
+              final press = ((1 - _scale.value) / (1 - WayvMotion.pressScale))
+                  .clamp(-0.4, 1.2);
               final d = ghost || disabled ? 0.0 : depth * (1 - press);
               return Transform.translate(
                 offset: Offset(0, depth - d - (ghost || disabled ? depth : 0)),
                 child: Container(
                   height: height,
-                  padding: EdgeInsets.symmetric(horizontal: widget.compact ? WayvSpace.md : WayvSpace.xl),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: widget.compact ? WayvSpace.md : WayvSpace.xl,
+                  ),
                   decoration: BoxDecoration(
                     color: disabled && !ghost ? WayvColors.surface : bg,
                     borderRadius: WayvRadius.pillAll,
                     border: ghost
                         ? null
                         : Border.all(
-                            color: disabled ? WayvColors.textMuted : WayvColors.ink,
-                            width: WayvStroke.regular),
-                    boxShadow: d > 0 ? [BoxShadow(color: WayvColors.ink, offset: Offset(0, d))] : null,
+                            color: disabled
+                                ? WayvColors.textMuted
+                                : WayvColors.ink,
+                            width: WayvStroke.regular,
+                          ),
+                    boxShadow: d > 0
+                        ? [
+                            BoxShadow(
+                              color: WayvColors.ink,
+                              offset: Offset(0, d),
+                            ),
+                          ]
+                        : null,
                   ),
                   child: child,
                 ),
@@ -169,9 +195,12 @@ class _Spinner extends StatefulWidget {
   State<_Spinner> createState() => _SpinnerState();
 }
 
-class _SpinnerState extends State<_Spinner> with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 800))..repeat();
+class _SpinnerState extends State<_Spinner>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 800),
+  )..repeat();
   @override
   void dispose() {
     _c.dispose();
@@ -180,9 +209,9 @@ class _SpinnerState extends State<_Spinner> with SingleTickerProviderStateMixin 
 
   @override
   Widget build(BuildContext context) => RotationTransition(
-        turns: _c,
-        child: CustomPaint(painter: _ArcPainter(widget.color)),
-      );
+    turns: _c,
+    child: CustomPaint(painter: _ArcPainter(widget.color)),
+  );
 }
 
 class _ArcPainter extends CustomPainter {

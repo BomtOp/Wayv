@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:wayv_theme/wayv_theme.dart';
 
 import '../data/seed.dart';
@@ -20,9 +20,19 @@ class CharacterSays extends StatelessWidget {
     this.flip = false,
   });
 
-  factory CharacterSays.person(Person p, String text,
-          {Key? key, ToyPose pose = ToyPose.wave, double height = 110}) =>
-      CharacterSays(key: key, look: Avatar.lookFor(p), text: text, pose: pose, height: height);
+  factory CharacterSays.person(
+    Person p,
+    String text, {
+    Key? key,
+    ToyPose pose = ToyPose.wave,
+    double height = 110,
+  }) => CharacterSays(
+    key: key,
+    look: Avatar.lookFor(p),
+    text: text,
+    pose: pose,
+    height: height,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -58,18 +68,26 @@ class DoodleField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return IgnorePointer(
-      child: Stack(children: [
-        for (final (k, a, c, s) in items)
-          Align(
-            alignment: a,
-            child: Doodle(k,
-                color: (k == DoodleKind.star || k == DoodleKind.heart || k == DoodleKind.bolt || k == DoodleKind.cloud)
+      child: Stack(
+        children: [
+          for (final (k, a, c, s) in items)
+            Align(
+              alignment: a,
+              child: Doodle(
+                k,
+                color:
+                    (k == DoodleKind.star ||
+                        k == DoodleKind.heart ||
+                        k == DoodleKind.bolt ||
+                        k == DoodleKind.cloud)
                     ? WayvColors.ink
                     : c,
                 fill: c,
-                size: s),
-          ),
-      ]),
+                size: s,
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

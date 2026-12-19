@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:wayv_theme/wayv_theme.dart';
 
 import '../data/seed.dart';
@@ -15,8 +15,10 @@ class Avatar extends StatelessWidget {
   static ToyLook lookFor(Person p) => ToyLook.fromSeed(p.name);
 
   @override
-  Widget build(BuildContext context) =>
-      Semantics(label: person.name, child: ToyAvatar(look: lookFor(person), size: size, ring: ring));
+  Widget build(BuildContext context) => Semantics(
+    label: person.name,
+    child: ToyAvatar(look: lookFor(person), size: size, ring: ring),
+  );
 }
 
 /// Standard page: background gradient, safe area, optional back button and
@@ -44,39 +46,65 @@ class PageScaffold extends StatelessWidget {
       body: ComicPaper(
         child: SafeArea(
           bottom: false,
-          child: Column(children: [
-            if (canPop || title != null || actions.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(WayvSpace.xs, WayvSpace.xs, WayvSpace.xs, 0),
-                child: SizedBox(
-                  height: 48,
-                  child: Row(children: [
-                    if (canPop)
-                      IconButtonFlat(icon: Icons.arrow_back_rounded, label: 'Back', onTap: () => Navigator.of(context).maybePop())
-                    else
-                      const SizedBox(width: WayvSpace.sm),
-                    if (title != null)
-                      Expanded(
-                          child: Text(title!.toUpperCase(),
-                              style: WayvText.title.copyWith(fontSize: 26), overflow: TextOverflow.ellipsis))
-                    else
-                      const Spacer(),
-                    ...actions,
-                  ]),
+          child: Column(
+            children: [
+              if (canPop || title != null || actions.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    WayvSpace.xs,
+                    WayvSpace.xs,
+                    WayvSpace.xs,
+                    0,
+                  ),
+                  child: SizedBox(
+                    height: 48,
+                    child: Row(
+                      children: [
+                        if (canPop)
+                          IconButtonFlat(
+                            icon: Icons.arrow_back_rounded,
+                            label: 'Back',
+                            onTap: () => Navigator.of(context).maybePop(),
+                          )
+                        else
+                          const SizedBox(width: WayvSpace.sm),
+                        if (title != null)
+                          Expanded(
+                            child: Text(
+                              title!.toUpperCase(),
+                              style: WayvText.title.copyWith(fontSize: 26),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          )
+                        else
+                          const Spacer(),
+                        ...actions,
+                      ],
+                    ),
+                  ),
                 ),
-              ),
-            Expanded(child: child),
-            if (bottom != null)
-              Container(
-                padding: EdgeInsets.fromLTRB(WayvSpace.page, WayvSpace.sm, WayvSpace.page,
-                    WayvSpace.md + MediaQuery.paddingOf(context).bottom),
-                decoration: const BoxDecoration(
-                  color: WayvColors.surface,
-                  border: Border(top: BorderSide(color: WayvColors.ink, width: WayvStroke.regular)),
+              Expanded(child: child),
+              if (bottom != null)
+                Container(
+                  padding: EdgeInsets.fromLTRB(
+                    WayvSpace.page,
+                    WayvSpace.sm,
+                    WayvSpace.page,
+                    WayvSpace.md + MediaQuery.paddingOf(context).bottom,
+                  ),
+                  decoration: const BoxDecoration(
+                    color: WayvColors.surface,
+                    border: Border(
+                      top: BorderSide(
+                        color: WayvColors.ink,
+                        width: WayvStroke.regular,
+                      ),
+                    ),
+                  ),
+                  child: bottom,
                 ),
-                child: bottom,
-              ),
-          ]),
+            ],
+          ),
         ),
       ),
     );
@@ -88,7 +116,13 @@ class IconButtonFlat extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
   final int badge;
-  const IconButtonFlat({super.key, required this.icon, required this.label, required this.onTap, this.badge = 0});
+  const IconButtonFlat({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.badge = 0,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -100,35 +134,47 @@ class IconButtonFlat extends StatelessWidget {
         onTap: onTap,
         child: SizedBox.square(
           dimension: 48,
-          child: Stack(alignment: Alignment.center, children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: WayvColors.card,
-                shape: BoxShape.circle,
-                border: Border.all(color: WayvColors.ink, width: WayvStroke.regular),
-                boxShadow: WayvShadows.small,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: WayvColors.card,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: WayvColors.ink,
+                    width: WayvStroke.regular,
+                  ),
+                  boxShadow: WayvShadows.small,
+                ),
+                child: Icon(icon, color: WayvColors.ink, size: 22),
               ),
-              child: Icon(icon, color: WayvColors.ink, size: 22),
-            ),
-            if (badge > 0)
-              Positioned(
-                top: 2,
-                right: 2,
-                child: Container(
-                  width: 18,
-                  height: 18,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
+              if (badge > 0)
+                Positioned(
+                  top: 2,
+                  right: 2,
+                  child: Container(
+                    width: 18,
+                    height: 18,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
                       color: WayvColors.danger,
                       shape: BoxShape.circle,
-                      border: Border.all(color: WayvColors.ink, width: 2)),
-                  child: Text('${math.min(badge, 9)}',
-                      style: WayvText.numberS.copyWith(fontSize: 10, color: WayvColors.onAccent)),
+                      border: Border.all(color: WayvColors.ink, width: 2),
+                    ),
+                    child: Text(
+                      '${math.min(badge, 9)}',
+                      style: WayvText.numberS.copyWith(
+                        fontSize: 10,
+                        color: WayvColors.onAccent,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-          ]),
+            ],
+          ),
         ),
       ),
     );
@@ -150,37 +196,61 @@ class RouteSummary extends StatelessWidget {
   final String to;
   final String? fromDetail;
   final String? toDetail;
-  const RouteSummary({super.key, required this.from, required this.to, this.fromDetail, this.toDetail});
+  const RouteSummary({
+    super.key,
+    required this.from,
+    required this.to,
+    this.fromDetail,
+    this.toDetail,
+  });
 
   @override
   Widget build(BuildContext context) {
-    Widget row(Color c, String t, String? d, {bool square = false}) => Row(children: [
-          Container(
-            width: 14,
-            height: 14,
-            decoration: BoxDecoration(
-                color: c,
-                shape: square ? BoxShape.rectangle : BoxShape.circle,
-                border: Border.all(color: WayvColors.ink, width: 2),
-                borderRadius: square ? BorderRadius.circular(3) : null),
+    Widget row(Color c, String t, String? d, {bool square = false}) => Row(
+      children: [
+        Container(
+          width: 14,
+          height: 14,
+          decoration: BoxDecoration(
+            color: c,
+            shape: square ? BoxShape.rectangle : BoxShape.circle,
+            border: Border.all(color: WayvColors.ink, width: 2),
+            borderRadius: square ? BorderRadius.circular(3) : null,
           ),
-          const SizedBox(width: WayvSpace.sm),
-          Expanded(
-            child: Text(t, style: WayvText.bodyStrong, maxLines: 1, overflow: TextOverflow.ellipsis),
-          ),
-          if (d != null) Text(d, style: WayvText.numberS.copyWith(color: WayvColors.textSecondary)),
-        ]);
-    return Column(children: [
-      row(WayvColors.lime, from, fromDetail),
-      Padding(
-        padding: const EdgeInsets.only(left: 5.5),
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: SizedBox(width: 3, height: 18, child: CustomPaint(painter: _DashV())),
         ),
-      ),
-      row(WayvColors.cyan, to, toDetail, square: true),
-    ]);
+        const SizedBox(width: WayvSpace.sm),
+        Expanded(
+          child: Text(
+            t,
+            style: WayvText.bodyStrong,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        if (d != null)
+          Text(
+            d,
+            style: WayvText.numberS.copyWith(color: WayvColors.textSecondary),
+          ),
+      ],
+    );
+    return Column(
+      children: [
+        row(WayvColors.lime, from, fromDetail),
+        Padding(
+          padding: const EdgeInsets.only(left: 5.5),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: SizedBox(
+              width: 3,
+              height: 18,
+              child: CustomPaint(painter: _DashV()),
+            ),
+          ),
+        ),
+        row(WayvColors.cyan, to, toDetail, square: true),
+      ],
+    );
   }
 }
 
@@ -191,13 +261,14 @@ class BrandMark extends StatelessWidget {
   const BrandMark({super.key, this.size = 56, this.progress = 1});
 
   @override
-  Widget build(BuildContext context) =>
-      Center(
-        widthFactor: 1,
-        heightFactor: 1,
-        child: SizedBox.square(
-            dimension: size, child: CustomPaint(painter: _MarkPainter(progress))),
-      );
+  Widget build(BuildContext context) => Center(
+    widthFactor: 1,
+    heightFactor: 1,
+    child: SizedBox.square(
+      dimension: size,
+      child: CustomPaint(painter: _MarkPainter(progress)),
+    ),
+  );
 }
 
 class _MarkPainter extends CustomPainter {
@@ -208,7 +279,11 @@ class _MarkPainter extends CustomPainter {
     final w = s.width;
     final merge = Offset(w * 0.5, w * 0.52);
     final end = Offset(w * 0.5, w * 0.92);
-    final starts = [Offset(w * 0.12, w * 0.1), Offset(w * 0.5, w * 0.06), Offset(w * 0.88, w * 0.1)];
+    final starts = [
+      Offset(w * 0.12, w * 0.1),
+      Offset(w * 0.5, w * 0.06),
+      Offset(w * 0.88, w * 0.1),
+    ];
     final p = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
@@ -216,14 +291,22 @@ class _MarkPainter extends CustomPainter {
     for (var i = 0; i < 3; i++) {
       final path = Path()
         ..moveTo(starts[i].dx, starts[i].dy)
-        ..quadraticBezierTo(starts[i].dx, merge.dy - w * 0.12, merge.dx, merge.dy);
+        ..quadraticBezierTo(
+          starts[i].dx,
+          merge.dy - w * 0.12,
+          merge.dx,
+          merge.dy,
+        );
       final m = path.computeMetrics().first;
       final seg = m.extractPath(0, m.length * (t * 1.6).clamp(0, 1));
-      canvas.drawPath(seg, Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeCap = StrokeCap.round
-        ..strokeWidth = w * 0.09 + 5
-        ..color = WayvColors.ink);
+      canvas.drawPath(
+        seg,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeWidth = w * 0.09 + 5
+          ..color = WayvColors.ink,
+      );
       p.color = [WayvColors.cyan, WayvColors.lime, WayvColors.pink][i];
       canvas.drawPath(seg, p);
     }
@@ -245,28 +328,47 @@ class StatTile extends StatelessWidget {
   final String value;
   final String label;
   final Color tint;
-  const StatTile({super.key, required this.icon, required this.value, required this.label, this.tint = WayvColors.cyan});
+  const StatTile({
+    super.key,
+    required this.icon,
+    required this.value,
+    required this.label,
+    this.tint = WayvColors.cyan,
+  });
 
   @override
   Widget build(BuildContext context) {
     return WayvCard(
       padding: const EdgeInsets.all(WayvSpace.sm + 2),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Container(
-          width: 32,
-          height: 32,
-          decoration: BoxDecoration(
-            color: tint,
-            shape: BoxShape.circle,
-            border: Border.all(color: WayvColors.ink, width: 2),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: tint,
+              shape: BoxShape.circle,
+              border: Border.all(color: WayvColors.ink, width: 2),
+            ),
+            child: Icon(icon, size: 17, color: WayvColors.ink),
           ),
-          child: Icon(icon, size: 17, color: WayvColors.ink),
-        ),
-        const SizedBox(height: WayvSpace.xs),
-        Text(value, style: WayvText.numberL.copyWith(fontSize: 26), maxLines: 1, overflow: TextOverflow.ellipsis),
-        const SizedBox(height: 2),
-        Text(label, style: WayvText.caption, maxLines: 1, overflow: TextOverflow.ellipsis),
-      ]),
+          const SizedBox(height: WayvSpace.xs),
+          Text(
+            value,
+            style: WayvText.numberL.copyWith(fontSize: 26),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: WayvText.caption,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
     );
   }
 }

@@ -36,15 +36,27 @@ class ScoreRing extends StatelessWidget {
           child: CustomPaint(
             painter: _RingPainter(t, stroke),
             child: Center(
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Text('${(t * 100).round()}%',
-                    style: WayvText.numberL.copyWith(fontSize: (size * 0.26).clamp(15, 34))),
-                if (size >= 76) ...[
-                  const SizedBox(height: 1),
-                  Text(label, style: WayvText.caption.copyWith(fontSize: (size * 0.12).clamp(10, 13)),
-                      textAlign: TextAlign.center),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '${(t * 100).round()}%',
+                    style: WayvText.numberL.copyWith(
+                      fontSize: (size * 0.26).clamp(15, 34),
+                    ),
+                  ),
+                  if (size >= 76) ...[
+                    const SizedBox(height: 1),
+                    Text(
+                      label,
+                      style: WayvText.caption.copyWith(
+                        fontSize: (size * 0.12).clamp(10, 13),
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                 ],
-              ]),
+              ),
             ),
           ),
         ),
@@ -60,7 +72,9 @@ class _RingPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final rect = Offset(stroke / 2, stroke / 2) & Size(size.width - stroke, size.height - stroke);
+    final rect =
+        Offset(stroke / 2, stroke / 2) &
+        Size(size.width - stroke, size.height - stroke);
     // Comic dial: ink ring, yellow track, blue fill, ink tick at the tip.
     final ink = Paint()
       ..color = WayvColors.ink
@@ -72,15 +86,19 @@ class _RingPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke;
     canvas.drawArc(rect, 0, math.pi * 2, false, track);
-    canvas.drawCircle(rect.center, rect.width / 2 - stroke / 2 - 2.5,
-        Paint()..color = WayvColors.card);
     canvas.drawCircle(
-        rect.center,
-        rect.width / 2 - stroke / 2 - 2.5,
-        Paint()
-          ..color = WayvColors.ink
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.5);
+      rect.center,
+      rect.width / 2 - stroke / 2 - 2.5,
+      Paint()..color = WayvColors.card,
+    );
+    canvas.drawCircle(
+      rect.center,
+      rect.width / 2 - stroke / 2 - 2.5,
+      Paint()
+        ..color = WayvColors.ink
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5,
+    );
     if (t <= 0) return;
     final sweep = math.pi * 2 * t;
     final arc = Paint()
@@ -92,11 +110,12 @@ class _RingPainter extends CustomPainter {
     final r = rect.width / 2;
     final c = rect.center;
     canvas.drawLine(
-        c + Offset(math.cos(a), math.sin(a)) * (r - stroke / 2 - 2),
-        c + Offset(math.cos(a), math.sin(a)) * (r + stroke / 2 + 2),
-        Paint()
-          ..color = WayvColors.ink
-          ..strokeWidth = 3);
+      c + Offset(math.cos(a), math.sin(a)) * (r - stroke / 2 - 2),
+      c + Offset(math.cos(a), math.sin(a)) * (r + stroke / 2 + 2),
+      Paint()
+        ..color = WayvColors.ink
+        ..strokeWidth = 3,
+    );
   }
 
   @override
@@ -109,50 +128,66 @@ class ScoreBar extends StatelessWidget {
   final double value;
   final String valueText;
 
-  const ScoreBar({super.key, required this.label, required this.value, required this.valueText});
+  const ScoreBar({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.valueText,
+  });
 
   @override
   Widget build(BuildContext context) {
     final v = value.clamp(0.0, 1.0);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: WayvSpace.xs),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Expanded(child: Text(label, style: WayvText.secondary)),
-          Text(valueText, style: WayvText.numberS),
-        ]),
-        const SizedBox(height: WayvSpace.xs),
-        Container(
-          height: 12,
-          decoration: BoxDecoration(
-            borderRadius: WayvRadius.pillAll,
-            border: Border.all(color: WayvColors.ink, width: 2),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(label, style: WayvText.secondary)),
+              Text(valueText, style: WayvText.numberS),
+            ],
           ),
-          child: ClipRRect(
-          borderRadius: WayvRadius.pillAll,
-          child: SizedBox(
-            width: double.infinity,
-            height: 8,
-            child: Stack(children: [
-              const Positioned.fill(child: ColoredBox(color: WayvColors.cardRaised)),
-              TweenAnimationBuilder<double>(
-                tween: Tween(begin: 0, end: v),
-                duration: WayvMotion.of(context, WayvMotion.reveal),
-                curve: WayvMotion.emphasized,
-                builder: (context, t, _) => FractionallySizedBox(
-                  alignment: Alignment.centerLeft,
-                  widthFactor: t,
-                  heightFactor: 1,
-                  child: const DecoratedBox(
-                    decoration: BoxDecoration(gradient: WayvColors.accentGradient),
-                  ),
+          const SizedBox(height: WayvSpace.xs),
+          Container(
+            height: 12,
+            decoration: BoxDecoration(
+              borderRadius: WayvRadius.pillAll,
+              border: Border.all(color: WayvColors.ink, width: 2),
+            ),
+            child: ClipRRect(
+              borderRadius: WayvRadius.pillAll,
+              child: SizedBox(
+                width: double.infinity,
+                height: 8,
+                child: Stack(
+                  children: [
+                    const Positioned.fill(
+                      child: ColoredBox(color: WayvColors.cardRaised),
+                    ),
+                    TweenAnimationBuilder<double>(
+                      tween: Tween(begin: 0, end: v),
+                      duration: WayvMotion.of(context, WayvMotion.reveal),
+                      curve: WayvMotion.emphasized,
+                      builder: (context, t, _) => FractionallySizedBox(
+                        alignment: Alignment.centerLeft,
+                        widthFactor: t,
+                        heightFactor: 1,
+                        child: const DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: WayvColors.accentGradient,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ]),
+            ),
           ),
-        ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 }
@@ -163,7 +198,12 @@ class RollingNumber extends StatelessWidget {
   final String Function(num v) format;
   final TextStyle? style;
 
-  const RollingNumber({super.key, required this.value, required this.format, this.style});
+  const RollingNumber({
+    super.key,
+    required this.value,
+    required this.format,
+    this.style,
+  });
 
   /// Whole rupees with Indian digit grouping, e.g. ₹1,24,500.
   static String rupees(num v) => '₹${groupIndian(v.round())}';

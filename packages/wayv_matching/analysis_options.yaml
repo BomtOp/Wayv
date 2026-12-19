@@ -28,3 +28,21 @@ include: package:lints/recommended.yaml
 
 # For additional information about configuring this file, see
 # https://dart.dev/tools/analysis
+
+linter:
+  rules:
+    avoid_print: true
+    unawaited_futures: true
+    always_declare_return_types: true
+    cancel_subscriptions: true
+    close_sinks: true
+    directives_ordering: true
+    prefer_final_fields: true
+    prefer_final_locals: true
+    prefer_const_declarations: true
+    unnecessary_lambdas: true
+    use_super_parameters: true
+    only_throw_errors: true
+    avoid_slow_async_io: true
+    test_types_in_equals: true
+    throw_in_finally: true

@@ -125,10 +125,9 @@ class RidePlan {
     return null;
   }
 
-  List<GeoPoint> get waypoints =>
-      routeGeometry.length >= 2
-          ? routeGeometry
-          : [offer.origin, ...stops.map((s) => s.point), offer.destination];
+  List<GeoPoint> get waypoints => routeGeometry.length >= 2
+      ? routeGeometry
+      : [offer.origin, ...stops.map((s) => s.point), offer.destination];
 }
 
 /// The outcome of trying to put one rider on one driver's trip.
@@ -203,8 +202,10 @@ class MatchResult {
       else
         '+${mins.toStringAsFixed(1)} min detour for the driver (${km.toStringAsFixed(1)} km)',
       'Pickup ${_hhmm(eta)}, $early min into your window',
-      if (walkMeters > 0) 'Walk ${walkMeters.round()} m to the meeting point'
-      else 'Door-to-door pickup',
+      if (walkMeters > 0)
+        'Walk ${walkMeters.round()} m to the meeting point'
+      else
+        'Door-to-door pickup',
       'Driver reliability ${(offer.reliability * 100).round()}%',
       if (communityMatch) 'Same verified community',
       if (isRecurring) 'Recurring on ${commonDays.length} day(s) a week',
@@ -268,7 +269,11 @@ class MatchingEngine {
     List<Stop> stops,
     Map<String, RiderRequest> riders,
   ) async {
-    final points = [from.offer.origin, ...stops.map((s) => s.point), from.offer.destination];
+    final points = [
+      from.offer.origin,
+      ...stops.map((s) => s.point),
+      from.offer.destination
+    ];
     var t = 0.0;
     var d = 0.0;
     final etas = <DateTime>[];
@@ -408,14 +413,17 @@ class MatchingEngine {
     final riderTrip = await _leg(rider.pickup, rider.drop);
     final shared = (dr.alongMeters - pu.alongMeters) *
         (current.baseDistanceMeters / math.max(1, polylineLengthMeters(route)));
-    final overlap = (shared / math.max(1, riderTrip.distanceMeters)).clamp(0.0, 1.0);
+    final overlap =
+        (shared / math.max(1, riderTrip.distanceMeters)).clamp(0.0, 1.0);
 
     final maxDetourS = math.max(1, offer.maxDetour.inSeconds);
     final detourScore = (1 - added.inSeconds / maxDetourS).clamp(0.0, 1.0);
     final halfWindow = rider.pickupWindow.length.inSeconds / 2;
     final timeScore = halfWindow == 0
         ? 1.0
-        : (1 - eta.difference(rider.pickupWindow.midpoint).inSeconds.abs() / halfWindow)
+        : (1 -
+                eta.difference(rider.pickupWindow.midpoint).inSeconds.abs() /
+                    halfWindow)
             .clamp(0.0, 1.0);
     final walkScore = rider.maxWalkMeters == 0
         ? 1.0
@@ -425,7 +433,8 @@ class MatchingEngine {
     final communityMatch = offer.communityId != null &&
         rider.communityId != null &&
         offer.communityId == rider.communityId;
-    final useCommunityWeight = rider.communityId != null && weights.community > 0;
+    final useCommunityWeight =
+        rider.communityId != null && weights.community > 0;
     final communityScore = communityMatch ? 1.0 : 0.0;
 
     final w = weights;
@@ -487,7 +496,8 @@ class MatchingEngine {
   }) async {
     var plan = startFrom ?? await emptyPlan(offer);
     final members = [...keepMembers];
-    final remaining = candidates.where((r) => !plan.riders.containsKey(r.id)).toList();
+    final remaining =
+        candidates.where((r) => !plan.riders.containsKey(r.id)).toList();
 
     while (plan.seatsLeft > 0 && remaining.isNotEmpty) {
       MatchResult? pick;
@@ -560,7 +570,8 @@ class MatchingEngine {
     List<RiderRequest> candidates = const [],
   }) async {
     final offer = group.plan.offer;
-    final stays = group.members.where((m) => m.rider.id != cancelledRiderId).toList();
+    final stays =
+        group.members.where((m) => m.rider.id != cancelledRiderId).toList();
     var plan = await emptyPlan(offer);
     final kept = <MatchResult>[];
     for (final m in stays) {
@@ -575,7 +586,8 @@ class MatchingEngine {
       for (final c in candidates)
         if (c.id != cancelledRiderId) c.id: c,
     };
-    return formGroup(offer, pool.values.toList(), startFrom: plan, keepMembers: kept);
+    return formGroup(offer, pool.values.toList(),
+        startFrom: plan, keepMembers: kept);
   }
 
   /// A driver dropped out: move each rider to the best other driver with a
@@ -589,12 +601,15 @@ class MatchingEngine {
     final moved = <MatchResult>[];
     final stranded = <RiderRequest>[];
     final riders = cancelled.members.map((m) => m.rider).toList()
-      ..sort((a, b) => a.pickupWindow.earliest.compareTo(b.pickupWindow.earliest));
-    final offers = otherOffers.where((o) => o.id != cancelled.plan.offer.id).toList();
+      ..sort(
+          (a, b) => a.pickupWindow.earliest.compareTo(b.pickupWindow.earliest));
+    final offers =
+        otherOffers.where((o) => o.id != cancelled.plan.offer.id).toList();
 
     for (final r in riders) {
       final ranked = await rankDriversForRider(r, offers, currentPlans: plans);
-      final best = ranked.isNotEmpty && ranked.first.feasible ? ranked.first : null;
+      final best =
+          ranked.isNotEmpty && ranked.first.feasible ? ranked.first : null;
       if (best == null) {
         stranded.add(r);
       } else {

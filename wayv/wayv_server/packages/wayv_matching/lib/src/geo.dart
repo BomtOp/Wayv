@@ -97,7 +97,8 @@ PolylineProjection projectOntoPolyline(GeoPoint p, List<GeoPoint> line) {
     final len2 = dx * dx + dy * dy;
     var t = len2 == 0 ? 0.0 : ((px - ax) * dx + (py - ay) * dy) / len2;
     t = t.clamp(0.0, 1.0);
-    final proj = GeoPoint(a.lat + t * (b.lat - a.lat), a.lng + t * (b.lng - a.lng));
+    final proj =
+        GeoPoint(a.lat + t * (b.lat - a.lat), a.lng + t * (b.lng - a.lng));
     final d = haversineMeters(p, proj);
     final segLen = haversineMeters(a, b);
     if (d < best) {

@@ -50,8 +50,9 @@ class RideEndpoint extends Endpoint {
     if (current != null) {
       yield await _buildRideState(session, current);
     }
-    final updates =
-        session.messages.createStream<RideStateDto>(_channel(rideGroupId));
+    final updates = session.messages.createStream<RideStateDto>(
+      _channel(rideGroupId),
+    );
     await for (final state in updates) {
       yield state;
     }
@@ -105,8 +106,9 @@ class RideEndpoint extends Endpoint {
     for (final m in history) {
       yield m;
     }
-    final live =
-        session.messages.createStream<RideChatMessage>(_chatChannel(rideGroupId));
+    final live = session.messages.createStream<RideChatMessage>(
+      _chatChannel(rideGroupId),
+    );
     await for (final msg in live) {
       yield msg;
     }
@@ -145,10 +147,14 @@ class RideEndpoint extends Endpoint {
       excludeUserKey: offerRec.driverUserKey,
       priorityUserKey: userKey,
     );
-    final driverRel =
-        (await MatchingAdapter.reliabilityForUser(session, offerRec.driverUserKey))
-            .score;
-    final offer = MatchingAdapter.toDriverOffer(offerRec, reliability: driverRel);
+    final driverRel = (await MatchingAdapter.reliabilityForUser(
+      session,
+      offerRec.driverUserKey,
+    )).score;
+    final offer = MatchingAdapter.toDriverOffer(
+      offerRec,
+      reliability: driverRel,
+    );
 
     final engine = MatchingAdapter.createEngine();
     final meReq = candidates.firstWhere((r) => r.userId == userKey);
@@ -156,7 +162,10 @@ class RideEndpoint extends Endpoint {
     if (!myMatch.feasible || myMatch.plan == null) {
       throw ArgumentError('Selected ride is no longer feasible');
     }
-    final others = candidates.where((r) => r.userId != userKey).take(35).toList();
+    final others = candidates
+        .where((r) => r.userId != userKey)
+        .take(35)
+        .toList();
     final group = await engine.formGroup(
       offer,
       others,
@@ -197,11 +206,18 @@ class RideEndpoint extends Endpoint {
       vehicle: offerRec.vehicle,
       excludeUserKey: driverUserKey,
     );
-    final driverRel =
-        (await MatchingAdapter.reliabilityForUser(session, driverUserKey)).score;
-    final offer = MatchingAdapter.toDriverOffer(offerRec, reliability: driverRel);
-    final group = await MatchingAdapter.createEngine()
-        .formGroup(offer, candidates.take(40).toList());
+    final driverRel = (await MatchingAdapter.reliabilityForUser(
+      session,
+      driverUserKey,
+    )).score;
+    final offer = MatchingAdapter.toDriverOffer(
+      offerRec,
+      reliability: driverRel,
+    );
+    final group = await MatchingAdapter.createEngine().formGroup(
+      offer,
+      candidates.take(40).toList(),
+    );
     return _persistRideGroup(session, offerRec, group);
   }
 
@@ -234,8 +250,9 @@ class RideEndpoint extends Endpoint {
 
     var riderTotal = 0;
     for (final m in members) {
-      final shared =
-          weightSum == 0 ? 0 : (common * m.inCarKm / weightSum).floor();
+      final shared = weightSum == 0
+          ? 0
+          : (common * m.inCarKm / weightSum).floor();
       final totalMember = shared + m.detourRupees;
       riderTotal += totalMember;
       await RideMemberRecord.db.updateRow(
@@ -271,13 +288,18 @@ class RideEndpoint extends Endpoint {
           t.rideGroupId.equals(rideGroupId) & t.riderUserKey.equals(userKey),
     );
     if (member != null) {
-      await RideMemberRecord.db
-          .updateRow(session, member.copyWith(committed: true));
+      await RideMemberRecord.db.updateRow(
+        session,
+        member.copyWith(committed: true),
+      );
     }
-    final nextStage =
-        groupRec.stage == 'confirmed' ? 'committed' : groupRec.stage;
-    final updated = await RideGroupRecord.db
-        .updateRow(session, groupRec.copyWith(stage: nextStage));
+    final nextStage = groupRec.stage == 'confirmed'
+        ? 'committed'
+        : groupRec.stage;
+    final updated = await RideGroupRecord.db.updateRow(
+      session,
+      groupRec.copyWith(stage: nextStage),
+    );
     return _broadcastState(session, updated);
   }
 
@@ -286,14 +308,22 @@ class RideEndpoint extends Endpoint {
   Future<RideStateDto> advanceStage(Session session, int rideGroupId) async {
     final groupRec = await RideGroupRecord.db.findById(session, rideGroupId);
     if (groupRec == null) throw ArgumentError('Ride not found');
-    const order = ['confirmed', 'committed', 'approaching', 'started', 'completed'];
+    const order = [
+      'confirmed',
+      'committed',
+      'approaching',
+      'started',
+      'completed',
+    ];
     final idx = order.indexOf(groupRec.stage);
     if (idx < 0 || idx >= order.length - 1) {
       return _buildRideState(session, groupRec);
     }
     final nextStage = order[idx + 1];
-    final updated = await RideGroupRecord.db
-        .updateRow(session, groupRec.copyWith(stage: nextStage));
+    final updated = await RideGroupRecord.db.updateRow(
+      session,
+      groupRec.copyWith(stage: nextStage),
+    );
 
     if (nextStage == 'completed') {
       await _finalizeCompletedRide(session, updated);
@@ -316,8 +346,10 @@ class RideEndpoint extends Endpoint {
           t.riderUserKey.equals(targetUserKey),
     );
     if (member != null) {
-      await RideMemberRecord.db
-          .updateRow(session, member.copyWith(noShow: true));
+      await RideMemberRecord.db.updateRow(
+        session,
+        member.copyWith(noShow: true),
+      );
     }
     await ReliabilityEventRecord.db.insertRow(
       session,
@@ -348,8 +380,10 @@ class RideEndpoint extends Endpoint {
           t.riderUserKey.equals(raterUserKey),
     );
     if (member != null && member.ratingGiven == null) {
-      await RideMemberRecord.db
-          .updateRow(session, member.copyWith(ratingGiven: clamped));
+      await RideMemberRecord.db.updateRow(
+        session,
+        member.copyWith(ratingGiven: clamped),
+      );
       final driver = await CommuterProfile.db.findFirstRow(
         session,
         where: (t) => t.userKey.equals(groupRec.driverUserKey),
@@ -379,7 +413,9 @@ class RideEndpoint extends Endpoint {
       session,
       where: (t) => t.rideGroupId.equals(rideGroupId),
     );
-    final leaving = members.firstWhere((m) => m.riderUserKey == cancelledRiderKey);
+    final leaving = members.firstWhere(
+      (m) => m.riderUserKey == cancelledRiderKey,
+    );
 
     await ReliabilityEventRecord.db.insertRow(
       session,
@@ -406,10 +442,14 @@ class RideEndpoint extends Endpoint {
         .where((m) => m.riderUserKey != cancelledRiderKey)
         .map((m) => m.riderUserKey)
         .toSet();
-    final driverRel =
-        (await MatchingAdapter.reliabilityForUser(session, offerRec.driverUserKey))
-            .score;
-    final offer = MatchingAdapter.toDriverOffer(offerRec, reliability: driverRel);
+    final driverRel = (await MatchingAdapter.reliabilityForUser(
+      session,
+      offerRec.driverUserKey,
+    )).score;
+    final offer = MatchingAdapter.toDriverOffer(
+      offerRec,
+      reliability: driverRel,
+    );
     final engine = MatchingAdapter.createEngine();
 
     var plan = await engine.emptyPlan(offer);
@@ -424,8 +464,11 @@ class RideEndpoint extends Endpoint {
       }
     }
     final pool = candidates
-        .where((c) =>
-            c.userId != cancelledRiderKey && !remainingKeys.contains(c.userId))
+        .where(
+          (c) =>
+              c.userId != cancelledRiderKey &&
+              !remainingKeys.contains(c.userId),
+        )
         .take(30)
         .toList();
     final rebuilt = await engine.formGroup(
@@ -480,8 +523,10 @@ class RideEndpoint extends Endpoint {
       where: (t) => t.userKey.equals(groupRec.driverUserKey),
     );
 
-    await RideGroupRecord.db
-        .updateRow(session, groupRec.copyWith(stage: 'cancelled'));
+    await RideGroupRecord.db.updateRow(
+      session,
+      groupRec.copyWith(stage: 'cancelled'),
+    );
     await ReliabilityEventRecord.db.insertRow(
       session,
       ReliabilityEventRecord(
@@ -551,7 +596,9 @@ class RideEndpoint extends Endpoint {
 
     final engine = MatchingAdapter.createEngine();
     final ranked = await engine.rankDriversForRider(req, offers);
-    final best = ranked.isNotEmpty && ranked.first.feasible ? ranked.first : null;
+    final best = ranked.isNotEmpty && ranked.first.feasible
+        ? ranked.first
+        : null;
     if (best == null) {
       return BackupOutcomeDto(
         cancelledName: driverProfile?.name ?? 'Driver',
@@ -621,7 +668,9 @@ class RideEndpoint extends Endpoint {
       );
       if (rider == null) continue;
       final soloCost = m.inCarKm / 15 * serverPetrolPricePerLitre + 50;
-      final saved = (soloCost - m.totalRupees).clamp(0, double.infinity).round();
+      final saved = (soloCost - m.totalRupees)
+          .clamp(0, double.infinity)
+          .round();
       final nextStreak = rider.streakDays + 1;
       final pts = 50 + (nextStreak % 5 == 0 ? 100 : 0);
 
@@ -691,7 +740,8 @@ class RideEndpoint extends Endpoint {
               userKey: referrer.userKey,
               iconKey: 'reward',
               title: '+150 referral points',
-              body: '${rider.name.split(' ').first} completed their first shared ride!',
+              body:
+                  '${rider.name.split(' ').first} completed their first shared ride!',
             ),
           );
         }
@@ -723,11 +773,13 @@ class RideEndpoint extends Endpoint {
     for (final pref in prefs) {
       final profile = profiles[pref.userKey];
       if (profile == null) continue;
-      list.add(MatchingAdapter.toRiderRequest(
-        profile,
-        pref,
-        reliability: relMap[pref.userKey] ?? 0.8,
-      ));
+      list.add(
+        MatchingAdapter.toRiderRequest(
+          profile,
+          pref,
+          reliability: relMap[pref.userKey] ?? 0.8,
+        ),
+      );
     }
     if (priorityUserKey != null) {
       list.sort((a, b) {
@@ -746,7 +798,10 @@ class RideEndpoint extends Endpoint {
   ) async {
     final fare = const FareCalculator().split(
       group,
-      const TripCosts(fuelPricePerLitre: serverPetrolPricePerLitre, parking: 30),
+      const TripCosts(
+        fuelPricePerLitre: serverPetrolPricePerLitre,
+        parking: 30,
+      ),
     );
     final groupRec = await RideGroupRecord.db.insertRow(
       session,
@@ -769,7 +824,9 @@ class RideEndpoint extends Endpoint {
         driverShareRupees: fare.driverShare.totalRupees,
         standbyCount: group.standby.length,
         recurringDaysCsv: offerRec.recurringDaysCsv,
-        confirmDeadlineAt: DateTime.now().toUtc().add(const Duration(minutes: 30)),
+        confirmDeadlineAt: DateTime.now().toUtc().add(
+          const Duration(minutes: 30),
+        ),
       ),
     );
     final shareByUser = {for (final s in fare.shares) s.personId: s};
@@ -786,7 +843,8 @@ class RideEndpoint extends Endpoint {
           dropLat: m.rider.drop.lat,
           dropLng: m.rider.drop.lng,
           pickupEta:
-              group.plan.etaFor(m.rider.id, StopKind.pickup) ?? offerRec.departureAt,
+              group.plan.etaFor(m.rider.id, StopKind.pickup) ??
+              offerRec.departureAt,
           inCarKm: share?.inCarKm ?? 0,
           sharedRupees: share?.sharedRupees ?? 0,
           detourRupees: share?.detourRupees ?? 0,
@@ -839,7 +897,8 @@ class RideEndpoint extends Endpoint {
           dropLat: m.rider.drop.lat,
           dropLng: m.rider.drop.lng,
           pickupEta:
-              rebuilt.plan.etaFor(m.rider.id, StopKind.pickup) ?? updated.departureAt,
+              rebuilt.plan.etaFor(m.rider.id, StopKind.pickup) ??
+              updated.departureAt,
           inCarKm: share?.inCarKm ?? 0,
           sharedRupees: share?.sharedRupees ?? 0,
           detourRupees: share?.detourRupees ?? 0,
@@ -865,7 +924,8 @@ class RideEndpoint extends Endpoint {
     );
     return RideStateDto(
       group: group,
-      driver: driver ??
+      driver:
+          driver ??
           CommuterProfile(
             userKey: group.driverUserKey,
             name: 'Driver',

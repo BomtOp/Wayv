@@ -21,7 +21,8 @@ class MatchingEndpoint extends Endpoint {
     if (profile == null) {
       throw ArgumentError('Unknown userKey: $userKey');
     }
-    final pref = await CommutePreference.db.findFirstRow(
+    final pref =
+        await CommutePreference.db.findFirstRow(
           session,
           where: (t) => t.userKey.equals(userKey),
         ) ??
@@ -120,8 +121,7 @@ class MatchingEndpoint extends Endpoint {
     // Build history from completed ride groups and past paid rides.
     final payments = await PaymentRecord.db.find(
       session,
-      where: (t) =>
-          t.payerUserKey.equals(userKey) & t.status.equals('paid'),
+      where: (t) => t.payerUserKey.equals(userKey) & t.status.equals('paid'),
       orderBy: (t) => t.createdAt.desc(),
       limit: 30,
     );
@@ -144,7 +144,8 @@ class MatchingEndpoint extends Endpoint {
           weekday: p.createdAt.weekday,
           routeOverlap: 0.92,
           partnerReliability: relMap[p.payeeUserKey] ?? 0.9,
-          sameCommunity: profile?.communitySlug != null &&
+          sameCommunity:
+              profile?.communitySlug != null &&
               profiles[p.payeeUserKey]?.communitySlug == profile?.communitySlug,
         ),
     ];
@@ -152,8 +153,9 @@ class MatchingEndpoint extends Endpoint {
     final engine = MatchingAdapter.createEngine();
     final recs = engine.recommendPartners(
       history,
-      preferredDays:
-          pref == null ? const {1, 2, 3, 4, 5} : MatchingAdapter.parseDays(pref.recurringDaysCsv),
+      preferredDays: pref == null
+          ? const {1, 2, 3, 4, 5}
+          : MatchingAdapter.parseDays(pref.recurringDaysCsv),
       limit: 4,
     );
     return [

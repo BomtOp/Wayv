@@ -7,3 +7,21 @@ analyzer:
     # Flutter 3.47+ moves Material to package:material_ui. App Studio may ship
     # an older Flutter, so keep package:flutter/material.dart for now.
     deprecated_member_use: ignore
+
+linter:
+  rules:
+    avoid_print: true
+    unawaited_futures: true
+    always_declare_return_types: true
+    cancel_subscriptions: true
+    close_sinks: true
+    directives_ordering: true
+    prefer_final_fields: true
+    prefer_final_locals: true
+    prefer_const_declarations: true
+    unnecessary_lambdas: true
+    use_super_parameters: true
+    only_throw_errors: true
+    avoid_slow_async_io: true
+    test_types_in_equals: true
+    throw_in_finally: true

@@ -8,15 +8,14 @@ import 'demo_seed_service.dart';
 class MatchingAdapter {
   static const routeProvider = StraightLineRouteProvider();
 
-  static MatchingEngine createEngine() =>
-      MatchingEngine(routes: routeProvider);
+  static MatchingEngine createEngine() => MatchingEngine(routes: routeProvider);
 
   static Gender parseGender(String raw) => switch (raw) {
-        'female' => Gender.female,
-        'male' => Gender.male,
-        'other' => Gender.other,
-        _ => Gender.undisclosed,
-      };
+    'female' => Gender.female,
+    'male' => Gender.male,
+    'other' => Gender.other,
+    _ => Gender.undisclosed,
+  };
 
   static VehicleType parseVehicle(String raw) =>
       raw == 'bike' ? VehicleType.bike : VehicleType.car;
@@ -51,7 +50,12 @@ class MatchingAdapter {
       orderBy: (t) => t.occurredAt,
     );
     final events = rows
-        .map((r) => ReliabilityEvent(parseReliabilityEvent(r.eventType), r.occurredAt))
+        .map(
+          (r) => ReliabilityEvent(
+            parseReliabilityEvent(r.eventType),
+            r.occurredAt,
+          ),
+        )
         .toList();
     return const ReliabilityScorer().score(events);
   }
@@ -71,7 +75,9 @@ class MatchingAdapter {
     for (final r in rows) {
       byUser
           .putIfAbsent(r.userKey, () => [])
-          .add(ReliabilityEvent(parseReliabilityEvent(r.eventType), r.occurredAt));
+          .add(
+            ReliabilityEvent(parseReliabilityEvent(r.eventType), r.occurredAt),
+          );
     }
     const scorer = ReliabilityScorer();
     return {

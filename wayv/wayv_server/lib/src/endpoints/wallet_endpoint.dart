@@ -37,7 +37,8 @@ class WalletEndpoint extends Endpoint {
         userKey: p.payerUserKey,
         iconKey: 'payment',
         title: 'Marked paid',
-        body: '₹${p.amount} to ${p.payeeName.split(' ').first}. Confirmed by you.',
+        body:
+            '₹${p.amount} to ${p.payeeName.split(' ').first}. Confirmed by you.',
       ),
     );
     return updated;
@@ -66,7 +67,8 @@ class WalletEndpoint extends Endpoint {
         userKey: p.payerUserKey,
         iconKey: 'flag',
         title: 'Fare concern raised',
-        body: 'Sent to ${p.payeeName.split(' ').first} with the full breakdown.',
+        body:
+            'Sent to ${p.payeeName.split(' ').first} with the full breakdown.',
       ),
     );
     return updated;
@@ -82,8 +84,9 @@ class WalletEndpoint extends Endpoint {
     final p = await PaymentRecord.db.findById(session, paymentId);
     if (p == null) throw ArgumentError('Payment not found');
     final nextAmount = adjustedAmount ?? p.amount;
-    final nextStatus =
-        adjustedAmount == null || adjustedAmount == 0 ? 'refunded' : 'paid';
+    final nextStatus = adjustedAmount == null || adjustedAmount == 0
+        ? 'refunded'
+        : 'paid';
     final updated = await PaymentRecord.db.updateRow(
       session,
       p.copyWith(

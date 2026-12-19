@@ -105,7 +105,7 @@ class OsrmRouteProvider implements RouteProvider {
       final data = jsonDecode(raw) as Map<String, dynamic>;
       final routes = data['routes'] as List<dynamic>?;
       if (routes == null || routes.isEmpty) {
-        return fallback.route(waypoints);
+        return await fallback.route(waypoints);
       }
       final first = routes.first as Map<String, dynamic>;
       final dist = (first['distance'] as num).toDouble();

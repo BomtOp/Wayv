@@ -58,7 +58,8 @@ RiderRequest rider(
 
 void main() {
   late MatchingEngine engine;
-  setUp(() => engine = MatchingEngine(routes: const StraightLineRouteProvider()));
+  setUp(
+      () => engine = MatchingEngine(routes: const StraightLineRouteProvider()));
 
   test('1. same pickup and destination gives high compatibility', () async {
     final m = await engine.evaluate(
@@ -71,8 +72,10 @@ void main() {
 
   test('2. different pickup, same destination checks route overlap', () async {
     // About 220 m north of the road, a quarter of the way along.
-    final m = await engine.evaluate(driver(),
-        rider('r2', const GeoPoint(12.902, 77.55), destination, at(8, 10), at(8, 30)));
+    final m = await engine.evaluate(
+        driver(),
+        rider('r2', const GeoPoint(12.902, 77.55), destination, at(8, 10),
+            at(8, 30)));
     expect(m.feasible, isTrue);
     expect(m.walkMeters, greaterThan(150));
     expect(m.walkMeters, lessThan(400));
@@ -92,17 +95,22 @@ void main() {
           driver(), rider('r3b', origin, destination, at(7, 30), at(8, 30)));
       expect(m.feasible, isTrue);
     });
-    test('time is checked at the pickup ETA, not the driver departure', () async {
+    test('time is checked at the pickup ETA, not the driver departure',
+        () async {
       // Rider halfway along; driver gets there ~35 min after leaving at 08:00.
-      final m = await engine.evaluate(driver(),
-          rider('r3c', const GeoPoint(12.90, 77.60), destination, at(8, 30), at(8, 45)));
+      final m = await engine.evaluate(
+          driver(),
+          rider('r3c', const GeoPoint(12.90, 77.60), destination, at(8, 30),
+              at(8, 45)));
       expect(m.feasible, isTrue);
       expect(m.pickupEta!.isAfter(at(8, 30)), isTrue);
     });
   });
 
-  test('4. partial overlap computes the shared segment and a small detour', () async {
-    final m = await engine.evaluate(driver(),
+  test('4. partial overlap computes the shared segment and a small detour',
+      () async {
+    final m = await engine.evaluate(
+        driver(),
         rider('r4', const GeoPoint(12.90, 77.60), const GeoPoint(12.915, 77.65),
             at(8, 25), at(8, 50)));
     expect(m.feasible, isTrue, reason: m.explanation.join('; '));
@@ -114,19 +122,24 @@ void main() {
 
   group('5. daily recurring commute', () {
     test('shared weekdays create a recurring match', () async {
-      final m = await engine.evaluate(driver(days: {1, 2, 3, 4, 5}),
-          rider('r5', origin, destination, at(7, 55), at(8, 10), days: {1, 3, 5}));
+      final m = await engine.evaluate(
+          driver(days: {1, 2, 3, 4, 5}),
+          rider('r5', origin, destination, at(7, 55), at(8, 10),
+              days: {1, 3, 5}));
       expect(m.isRecurring, isTrue);
       expect(m.commonDays, {1, 3, 5});
     });
     test('no common days is rejected', () async {
-      final m = await engine.evaluate(driver(days: {1, 2, 3, 4, 5}),
-          rider('r5b', origin, destination, at(7, 55), at(8, 10), days: {6, 7}));
+      final m = await engine.evaluate(
+          driver(days: {1, 2, 3, 4, 5}),
+          rider('r5b', origin, destination, at(7, 55), at(8, 10),
+              days: {6, 7}));
       expect(m.rejections, [RejectionReason.scheduleMismatch]);
     });
   });
 
-  test('6. insufficient seats rejects group formation beyond capacity', () async {
+  test('6. insufficient seats rejects group formation beyond capacity',
+      () async {
     final riders = [
       rider('a', origin, destination, at(7, 55), at(8, 10)),
       rider('b', origin, destination, at(7, 55), at(8, 10)),
@@ -136,14 +149,17 @@ void main() {
     expect(group.members, hasLength(2));
     expect(group.plan.seatsLeft, 0);
     expect(group.standby, hasLength(1));
-    final extra = await engine.evaluate(group.plan.offer, riders[2], plan: group.plan);
+    final extra =
+        await engine.evaluate(group.plan.offer, riders[2], plan: group.plan);
     expect(extra.rejections, contains(RejectionReason.noSeats));
   });
 
   group('7. partner cancels', () {
     test('rider cancels: the standby rider fills the seat', () async {
-      final a = rider('a', origin, destination, at(7, 55), at(8, 10), reliability: 0.9);
-      final b = rider('b', const GeoPoint(12.902, 77.55), destination, at(8, 5), at(8, 30));
+      final a = rider('a', origin, destination, at(7, 55), at(8, 10),
+          reliability: 0.9);
+      final b = rider(
+          'b', const GeoPoint(12.902, 77.55), destination, at(8, 5), at(8, 30));
       final group = await engine.formGroup(driver(seats: 1), [a, b]);
       final chosen = group.members.single.rider.id;
       final waiting = group.standby.single.rider.id;
@@ -158,23 +174,28 @@ void main() {
       final group = await engine.formGroup(driver(id: 'd1'), [a]);
       final backup = driver(id: 'd2', departure: at(8, 5), reliability: 0.9);
       final far = driver(id: 'd3', departure: at(10, 0));
-      final res = await engine.handleDriverCancellation(group, [group.plan.offer, backup, far]);
+      final res = await engine
+          .handleDriverCancellation(group, [group.plan.offer, backup, far]);
       expect(res.stranded, isEmpty);
       expect(res.reassigned.single.offer.id, 'd2');
     });
 
-    test('driver cancels with no alternative: rider is reported stranded', () async {
+    test('driver cancels with no alternative: rider is reported stranded',
+        () async {
       final a = rider('a', origin, destination, at(7, 55), at(8, 10));
       final group = await engine.formGroup(driver(id: 'd1'), [a]);
-      final res = await engine.handleDriverCancellation(group, [driver(id: 'd3', departure: at(10, 0))]);
+      final res = await engine.handleDriverCancellation(
+          group, [driver(id: 'd3', departure: at(10, 0))]);
       expect(res.stranded.single.id, 'a');
     });
   });
 
   test('8. large detour is rejected', () async {
     // 7.8 km north of the road: too far to walk, too far to detour.
-    final m = await engine.evaluate(driver(),
-        rider('r8', const GeoPoint(12.97, 77.60), destination, at(8, 0), at(9, 30)));
+    final m = await engine.evaluate(
+        driver(),
+        rider('r8', const GeoPoint(12.97, 77.60), destination, at(8, 0),
+            at(9, 30)));
     expect(m.rejections, contains(RejectionReason.detourTooLong));
   });
 
@@ -186,13 +207,18 @@ void main() {
   });
 
   test('women-only is a hard filter both ways', () async {
-    final man = rider('r10', origin, destination, at(7, 55), at(8, 10), gender: Gender.male);
+    final man = rider('r10', origin, destination, at(7, 55), at(8, 10),
+        gender: Gender.male);
     expect((await engine.evaluate(driver(womenOnly: true), man)).rejections,
         [RejectionReason.genderPreference]);
-    final woman = rider('r11', origin, destination, at(7, 55), at(8, 10), womenOnly: true);
-    expect((await engine.evaluate(driver(gender: Gender.male), woman)).rejections,
+    final woman = rider('r11', origin, destination, at(7, 55), at(8, 10),
+        womenOnly: true);
+    expect(
+        (await engine.evaluate(driver(gender: Gender.male), woman)).rejections,
         [RejectionReason.genderPreference]);
-    expect((await engine.evaluate(driver(gender: Gender.female), woman)).feasible, isTrue);
+    expect(
+        (await engine.evaluate(driver(gender: Gender.female), woman)).feasible,
+        isTrue);
   });
 
   test('ranking puts feasible matches first, best score first', () async {
@@ -207,8 +233,10 @@ void main() {
   });
 
   test('explanation numbers come from the computed match', () async {
-    final m = await engine.evaluate(driver(),
-        rider('r13', const GeoPoint(12.902, 77.55), destination, at(8, 10), at(8, 30)));
+    final m = await engine.evaluate(
+        driver(),
+        rider('r13', const GeoPoint(12.902, 77.55), destination, at(8, 10),
+            at(8, 30)));
     final text = m.explanation.join('\n');
     expect(text, contains('${(m.routeOverlap * 100).round()}%'));
     expect(text, contains('Walk ${m.walkMeters.round()} m'));
@@ -218,8 +246,10 @@ void main() {
   test('group of three keeps every pickup inside its window', () async {
     final riders = [
       rider('a', origin, destination, at(7, 55), at(8, 10)),
-      rider('b', const GeoPoint(12.902, 77.55), destination, at(8, 5), at(8, 35)),
-      rider('c', const GeoPoint(12.90, 77.60), const GeoPoint(12.915, 77.65), at(8, 20), at(8, 55)),
+      rider(
+          'b', const GeoPoint(12.902, 77.55), destination, at(8, 5), at(8, 35)),
+      rider('c', const GeoPoint(12.90, 77.60), const GeoPoint(12.915, 77.65),
+          at(8, 20), at(8, 55)),
     ];
     final group = await engine.formGroup(driver(seats: 3), riders);
     expect(group.members, hasLength(3));
@@ -227,10 +257,12 @@ void main() {
       final eta = group.plan.etaFor(m.rider.id, StopKind.pickup)!;
       expect(m.rider.pickupWindow.contains(eta), isTrue, reason: m.rider.id);
     }
-    expect(group.plan.addedDuration, lessThanOrEqualTo(const Duration(minutes: 10)));
+    expect(group.plan.addedDuration,
+        lessThanOrEqualTo(const Duration(minutes: 10)));
   });
 
-  test('same verified community ranks ahead of identical non-community driver', () async {
+  test('same verified community ranks ahead of identical non-community driver',
+      () async {
     final sameCampus = DriverOffer(
       id: 'd_comm',
       userId: 'u_comm',
@@ -289,13 +321,20 @@ void main() {
         routeOverlap: 0.70,
         partnerReliability: 0.75,
       ),
-    ], preferredDays: {1, 2, 3, 4, 5});
+    ], preferredDays: {
+      1,
+      2,
+      3,
+      4,
+      5
+    });
     expect(recs.first.partnerUserId, 'u_asha');
     expect(recs.first.sharedRides, 4);
     expect(recs.first.reason, contains('same campus'));
   });
 
-  test('OsrmRouteProvider parses GeoJSON road geometry and falls back offline', () async {
+  test('OsrmRouteProvider parses GeoJSON road geometry and falls back offline',
+      () async {
     final live = OsrmRouteProvider(
       fetch: (_) async =>
           '{"routes":[{"distance":6850.5,"duration":920.0,"geometry":{"coordinates":[[78.4398,17.4126],[78.4128,17.4286],[78.3792,17.4344]]}}]}',

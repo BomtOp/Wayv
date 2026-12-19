@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../tokens.dart';
 
@@ -11,9 +11,18 @@ class ComicPageTransitionsBuilder extends PageTransitionsBuilder {
   const ComicPageTransitionsBuilder();
 
   @override
-  Widget buildTransitions<T>(PageRoute<T> route, BuildContext context, Animation<double> animation,
-      Animation<double> secondaryAnimation, Widget child) {
-    return ComicPanelTransition(animation: animation, secondary: secondaryAnimation, child: child);
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    return ComicPanelTransition(
+      animation: animation,
+      secondary: secondaryAnimation,
+      child: child,
+    );
   }
 }
 
@@ -21,14 +30,26 @@ class ComicPanelTransition extends StatelessWidget {
   final Animation<double> animation;
   final Animation<double> secondary;
   final Widget child;
-  const ComicPanelTransition(
-      {super.key, required this.animation, required this.secondary, required this.child});
+  const ComicPanelTransition({
+    super.key,
+    required this.animation,
+    required this.secondary,
+    required this.child,
+  });
 
   @override
   Widget build(BuildContext context) {
     if (WayvMotion.reduced(context)) return child;
-    final wipe = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
-    final land = CurvedAnimation(parent: animation, curve: WayvMotion.bouncy, reverseCurve: Curves.easeIn);
+    final wipe = CurvedAnimation(
+      parent: animation,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+    final land = CurvedAnimation(
+      parent: animation,
+      curve: WayvMotion.bouncy,
+      reverseCurve: Curves.easeIn,
+    );
     return AnimatedBuilder(
       animation: Listenable.merge([animation, secondary]),
       child: child,
@@ -97,7 +118,11 @@ class _EdgePainter extends CustomPainter {
     for (var i = 0; i < 6; i++) {
       final y = s.height * (0.12 + i * 0.15);
       final ex = x - s.width * lean * (y / s.height);
-      canvas.drawLine(Offset(ex + 10, y), Offset(ex + 40 + (i.isEven ? 24 : 0), y), lines);
+      canvas.drawLine(
+        Offset(ex + 10, y),
+        Offset(ex + 40 + (i.isEven ? 24 : 0), y),
+        lines,
+      );
     }
   }
 
@@ -107,9 +132,9 @@ class _EdgePainter extends CustomPainter {
 
 /// Route with the comic panel transition, for pushes made in code.
 Route<T> comicRoute<T>(Widget page) => PageRouteBuilder<T>(
-      transitionDuration: const Duration(milliseconds: 520),
-      reverseTransitionDuration: const Duration(milliseconds: 320),
-      pageBuilder: (_, __, ___) => page,
-      transitionsBuilder: (context, a, s, child) =>
-          ComicPanelTransition(animation: a, secondary: s, child: child),
-    );
+  transitionDuration: const Duration(milliseconds: 520),
+  reverseTransitionDuration: const Duration(milliseconds: 320),
+  pageBuilder: (_, _, _) => page,
+  transitionsBuilder: (context, a, s, child) =>
+      ComicPanelTransition(animation: a, secondary: s, child: child),
+);

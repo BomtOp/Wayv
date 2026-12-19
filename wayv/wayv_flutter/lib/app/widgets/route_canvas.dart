@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:wayv_matching/wayv_matching.dart';
 import 'package:wayv_theme/wayv_theme.dart';
 
@@ -16,8 +16,14 @@ class RouteLayer {
   /// 0 to 1: how much of the line is drawn.
   final double progress;
   final bool glow;
-  const RouteLayer(this.points,
-      {this.color = WayvColors.cyan, this.width = 4, this.dashed = false, this.progress = 1, this.glow = false});
+  const RouteLayer(
+    this.points, {
+    this.color = WayvColors.cyan,
+    this.width = 4,
+    this.dashed = false,
+    this.progress = 1,
+    this.glow = false,
+  });
 }
 
 class MapMarker {
@@ -29,8 +35,14 @@ class MapMarker {
   /// 0 to 1 phase for a pulsing ring; null for none.
   final double? pulse;
   final IconData? icon;
-  const MapMarker(this.point,
-      {this.color = WayvColors.cyan, this.label, this.size = 10, this.pulse, this.icon});
+  const MapMarker(
+    this.point, {
+    this.color = WayvColors.cyan,
+    this.label,
+    this.size = 10,
+    this.pulse,
+    this.icon,
+  });
 }
 
 /// Stylised dark map of the demo corridor. Offline and deterministic, so it
@@ -81,22 +93,24 @@ class RouteCanvas extends StatelessWidget {
         final fitPts = fit ?? [for (final r in roads) ...r];
         final proj = _Projector(fitPts, rect);
 
-        Widget map = Stack(children: [
-          if (streetMap)
+        Widget map = Stack(
+          children: [
+            if (streetMap)
+              Positioned.fill(
+                child: ClipRect(
+                  child: _OsmTileLayer(proj: proj, size: size),
+                ),
+              ),
             Positioned.fill(
-              child: ClipRect(
-                child: _OsmTileLayer(proj: proj, size: size),
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  painter: _MapPainter(this, hideBaseMap: streetMap),
+                  size: Size.infinite,
+                ),
               ),
             ),
-          Positioned.fill(
-            child: RepaintBoundary(
-              child: CustomPaint(
-                painter: _MapPainter(this, hideBaseMap: streetMap),
-                size: Size.infinite,
-              ),
-            ),
-          ),
-        ]);
+          ],
+        );
 
         if (onTapGeo != null) {
           map = GestureDetector(
@@ -124,7 +138,8 @@ class _OsmTileLayer extends StatelessWidget {
   final Size size;
   const _OsmTileLayer({required this.proj, required this.size});
 
-  static double _lngToTileX(double lng, int z) => (lng + 180.0) / 360.0 * (1 << z);
+  static double _lngToTileX(double lng, int z) =>
+      (lng + 180.0) / 360.0 * (1 << z);
 
   static double _latToTileY(double lat, int z) {
     final rad = lat * math.pi / 180.0;
@@ -154,22 +169,32 @@ class _OsmTileLayer extends StatelessWidget {
     final tiles = <Widget>[];
     for (var x = minX; x <= maxX && tiles.length < 24; x++) {
       for (var y = minY; y <= maxY && tiles.length < 24; y++) {
-        final nw = proj(GeoPoint(_tileYToLat(y.toDouble(), z), _tileXToLng(x.toDouble(), z)));
-        final se = proj(GeoPoint(_tileYToLat((y + 1).toDouble(), z), _tileXToLng((x + 1).toDouble(), z)));
+        final nw = proj(
+          GeoPoint(_tileYToLat(y.toDouble(), z), _tileXToLng(x.toDouble(), z)),
+        );
+        final se = proj(
+          GeoPoint(
+            _tileYToLat((y + 1).toDouble(), z),
+            _tileXToLng((x + 1).toDouble(), z),
+          ),
+        );
         final w = (se.dx - nw.dx).abs() + 0.8;
         final h = (se.dy - nw.dy).abs() + 0.8;
-        tiles.add(Positioned(
-          left: nw.dx,
-          top: nw.dy,
-          width: w,
-          height: h,
-          child: Image.network(
-            'https://tile.openstreetmap.org/$z/$x/$y.png',
-            fit: BoxFit.fill,
-            gaplessPlayback: true,
-            errorBuilder: (_, _, _) => const ColoredBox(color: WayvColors.surface),
+        tiles.add(
+          Positioned(
+            left: nw.dx,
+            top: nw.dy,
+            width: w,
+            height: h,
+            child: Image.network(
+              'https://tile.openstreetmap.org/$z/$x/$y.png',
+              fit: BoxFit.fill,
+              gaplessPlayback: true,
+              errorBuilder: (_, _, _) =>
+                  const ColoredBox(color: WayvColors.surface),
+            ),
           ),
-        ));
+        );
       }
     }
     return Stack(children: tiles);
@@ -184,27 +209,30 @@ class _Projector {
   final double cosLat;
 
   _Projector(List<GeoPoint> pts, this.area)
-      : minLat = pts.map((p) => p.lat).reduce(math.min),
-        maxLat = pts.map((p) => p.lat).reduce(math.max),
-        minLng = pts.map((p) => p.lng).reduce(math.min),
-        maxLng = pts.map((p) => p.lng).reduce(math.max),
-        cosLat = math.cos(pts.first.lat * math.pi / 180) {
+    : minLat = pts.map((p) => p.lat).reduce(math.min),
+      maxLat = pts.map((p) => p.lat).reduce(math.max),
+      minLng = pts.map((p) => p.lng).reduce(math.min),
+      maxLng = pts.map((p) => p.lng).reduce(math.max),
+      cosLat = math.cos(pts.first.lat * math.pi / 180) {
     final w = math.max(1e-6, (maxLng - minLng) * cosLat);
     final h = math.max(1e-6, maxLat - minLat);
     scale = math.min(area.width / w, area.height / h);
     final usedW = w * scale, usedH = h * scale;
-    origin = Offset(area.left + (area.width - usedW) / 2, area.top + (area.height - usedH) / 2);
+    origin = Offset(
+      area.left + (area.width - usedW) / 2,
+      area.top + (area.height - usedH) / 2,
+    );
   }
 
   Offset call(GeoPoint p) => Offset(
-        origin.dx + (p.lng - minLng) * cosLat * scale,
-        origin.dy + (maxLat - p.lat) * scale,
-      );
+    origin.dx + (p.lng - minLng) * cosLat * scale,
+    origin.dy + (maxLat - p.lat) * scale,
+  );
 
   GeoPoint invert(Offset o) => GeoPoint(
-        maxLat - (o.dy - origin.dy) / scale,
-        minLng + (o.dx - origin.dx) / (cosLat * scale),
-      );
+    maxLat - (o.dy - origin.dy) / scale,
+    minLng + (o.dx - origin.dx) / (cosLat * scale),
+  );
 }
 
 class _MapPainter extends CustomPainter {
@@ -262,7 +290,8 @@ class _MapPainter extends CustomPainter {
 
     // Commuter density dots.
     if (c.dots.isNotEmpty) {
-      final dp = Paint()..color = WayvColors.purple.withValues(alpha: c.dotOpacity);
+      final dp = Paint()
+        ..color = WayvColors.purple.withValues(alpha: c.dotOpacity);
       for (final d in c.dots) {
         canvas.drawCircle(proj(d), 2.2, dp);
       }
@@ -300,8 +329,18 @@ class _MapPainter extends CustomPainter {
         if (!rect.inflate(4).contains(o)) continue;
         final box = Rect.fromLTWH(o.dx + 6, o.dy - 16, p.area.length * 5.6, 14);
         if (box.right > size.width - 4) continue;
-        if (c.markers.any((m) => box.inflate(m.size + 6).contains(proj(m.point)))) continue;
-        _label(canvas, p.area, o + const Offset(6, -16), WayvColors.textSecondary, 10.5);
+        if (c.markers.any(
+          (m) => box.inflate(m.size + 6).contains(proj(m.point)),
+        )) {
+          continue;
+        }
+        _label(
+          canvas,
+          p.area,
+          o + const Offset(6, -16),
+          WayvColors.textSecondary,
+          10.5,
+        );
       }
     }
 
@@ -311,14 +350,19 @@ class _MapPainter extends CustomPainter {
       if (m.pulse != null) {
         final t = m.pulse!;
         canvas.drawCircle(
-            o,
-            m.size + 18 * t,
-            Paint()
-              ..color = WayvColors.ink.withValues(alpha: (1 - t) * 0.6)
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 2.5);
+          o,
+          m.size + 18 * t,
+          Paint()
+            ..color = WayvColors.ink.withValues(alpha: (1 - t) * 0.6)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.5,
+        );
       }
-      canvas.drawCircle(o + const Offset(2, 2), m.size + 2.5, Paint()..color = WayvColors.ink);
+      canvas.drawCircle(
+        o + const Offset(2, 2),
+        m.size + 2.5,
+        Paint()..color = WayvColors.ink,
+      );
       canvas.drawCircle(o, m.size + 2.5, Paint()..color = WayvColors.ink);
       canvas.drawCircle(o, m.size, Paint()..color = m.color);
       if (m.icon != null) {
@@ -326,8 +370,11 @@ class _MapPainter extends CustomPainter {
           text: TextSpan(
             text: String.fromCharCode(m.icon!.codePoint),
             style: TextStyle(
-                fontFamily: m.icon!.fontFamily, package: m.icon!.fontPackage,
-                fontSize: m.size * 1.25, color: WayvColors.onAccent),
+              fontFamily: m.icon!.fontFamily,
+              package: m.icon!.fontPackage,
+              fontSize: m.size * 1.25,
+              color: WayvColors.onAccent,
+            ),
           ),
           textDirection: TextDirection.ltr,
         )..layout();
@@ -377,7 +424,10 @@ class _MapPainter extends CustomPainter {
 
   void _label(Canvas canvas, String text, Offset at, Color color, double size) {
     final tp = TextPainter(
-      text: TextSpan(text: text, style: WayvText.caption.copyWith(fontSize: size, color: color)),
+      text: TextSpan(
+        text: text,
+        style: WayvText.caption.copyWith(fontSize: size, color: color),
+      ),
       textDirection: TextDirection.ltr,
     )..layout();
     tp.paint(canvas, at);
@@ -385,7 +435,10 @@ class _MapPainter extends CustomPainter {
 
   void _pill(Canvas canvas, String text, Offset o, double size, Rect bounds) {
     final tp = TextPainter(
-      text: TextSpan(text: text, style: WayvText.caption.copyWith(color: WayvColors.ink, fontSize: 11.5)),
+      text: TextSpan(
+        text: text,
+        style: WayvText.caption.copyWith(color: WayvColors.ink, fontSize: 11.5),
+      ),
       textDirection: TextDirection.ltr,
       maxLines: 1,
       ellipsis: '…',
@@ -394,19 +447,29 @@ class _MapPainter extends CustomPainter {
     final h = tp.height + 8;
     var x = o.dx + size + 6;
     if (x + w > bounds.right - 4) x = o.dx - size - 6 - w;
-    x = x.clamp(bounds.left + 4, math.max(bounds.left + 4, bounds.right - 4 - w)).toDouble();
-    final y = (o.dy - size - 4).clamp(bounds.top + 4, math.max(bounds.top + 4, bounds.bottom - 4 - h)).toDouble();
+    x = x
+        .clamp(bounds.left + 4, math.max(bounds.left + 4, bounds.right - 4 - w))
+        .toDouble();
+    final y = (o.dy - size - 4)
+        .clamp(bounds.top + 4, math.max(bounds.top + 4, bounds.bottom - 4 - h))
+        .toDouble();
     final at = Offset(x, y);
     final r = RRect.fromRectAndRadius(
-        Rect.fromLTWH(at.dx, at.dy, w, h), const Radius.circular(10));
-    canvas.drawRRect(r.shift(const Offset(2, 2)), Paint()..color = WayvColors.ink);
+      Rect.fromLTWH(at.dx, at.dy, w, h),
+      const Radius.circular(10),
+    );
+    canvas.drawRRect(
+      r.shift(const Offset(2, 2)),
+      Paint()..color = WayvColors.ink,
+    );
     canvas.drawRRect(r, Paint()..color = WayvColors.card);
     canvas.drawRRect(
-        r,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2
-          ..color = WayvColors.ink);
+      r,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..color = WayvColors.ink,
+    );
     tp.paint(canvas, at + const Offset(7, 4));
   }
 
@@ -428,8 +491,10 @@ GeoPoint pointAlong(List<GeoPoint> pts, double t) {
   for (var i = 0; i < lens.length; i++) {
     if (target <= lens[i] || i == lens.length - 1) {
       final f = lens[i] == 0 ? 0.0 : (target / lens[i]).clamp(0.0, 1.0);
-      return GeoPoint(ui.lerpDouble(pts[i].lat, pts[i + 1].lat, f)!,
-          ui.lerpDouble(pts[i].lng, pts[i + 1].lng, f)!);
+      return GeoPoint(
+        ui.lerpDouble(pts[i].lat, pts[i + 1].lat, f)!,
+        ui.lerpDouble(pts[i].lng, pts[i + 1].lng, f)!,
+      );
     }
     target -= lens[i];
   }

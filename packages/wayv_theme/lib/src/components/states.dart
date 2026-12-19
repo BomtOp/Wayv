@@ -20,39 +20,54 @@ class WayvSkeleton extends StatefulWidget {
 
   /// A card-shaped stack of lines, for list loading.
   static Widget card({Key? key}) => Container(
-        key: key,
-        padding: const EdgeInsets.all(WayvSpace.md),
-        decoration: BoxDecoration(
-          color: WayvColors.card,
-          borderRadius: WayvRadius.lgAll,
-          border: Border.all(color: WayvColors.ink, width: WayvStroke.regular),
-        ),
-        child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            WayvSkeleton(width: 44, height: 44, borderRadius: WayvRadius.pillAll),
+    key: key,
+    padding: const EdgeInsets.all(WayvSpace.md),
+    decoration: BoxDecoration(
+      color: WayvColors.card,
+      borderRadius: WayvRadius.lgAll,
+      border: Border.all(color: WayvColors.ink, width: WayvStroke.regular),
+    ),
+    child: const Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            WayvSkeleton(
+              width: 44,
+              height: 44,
+              borderRadius: WayvRadius.pillAll,
+            ),
             SizedBox(width: WayvSpace.sm),
             Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                WayvSkeleton(width: 140, height: 14),
-                SizedBox(height: WayvSpace.xs),
-                WayvSkeleton(width: 90, height: 12),
-              ]),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  WayvSkeleton(width: 140, height: 14),
+                  SizedBox(height: WayvSpace.xs),
+                  WayvSkeleton(width: 90, height: 12),
+                ],
+              ),
             ),
-          ]),
-          SizedBox(height: WayvSpace.md),
-          WayvSkeleton(height: 12),
-          SizedBox(height: WayvSpace.xs),
-          WayvSkeleton(width: 200, height: 12),
-        ]),
-      );
+          ],
+        ),
+        SizedBox(height: WayvSpace.md),
+        WayvSkeleton(height: 12),
+        SizedBox(height: WayvSpace.xs),
+        WayvSkeleton(width: 200, height: 12),
+      ],
+    ),
+  );
 
   @override
   State<WayvSkeleton> createState() => _WayvSkeletonState();
 }
 
-class _WayvSkeletonState extends State<WayvSkeleton> with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 1400));
+class _WayvSkeletonState extends State<WayvSkeleton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  );
 
   @override
   void didChangeDependencies() {
@@ -86,7 +101,11 @@ class _WayvSkeletonState extends State<WayvSkeleton> with SingleTickerProviderSt
               gradient: LinearGradient(
                 begin: Alignment(t - 1, 0),
                 end: Alignment(t + 1, 0),
-                colors: const [WayvColors.surface, WayvColors.limeSoft, WayvColors.surface],
+                colors: const [
+                  WayvColors.surface,
+                  WayvColors.limeSoft,
+                  WayvColors.surface,
+                ],
               ),
             ),
           );
@@ -119,34 +138,44 @@ class _MessageState extends StatelessWidget {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(WayvSpace.xxl),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              color: tint,
-              shape: BoxShape.circle,
-              border: Border.all(color: WayvColors.ink, width: WayvStroke.regular),
-              boxShadow: WayvShadows.small,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                color: tint,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: WayvColors.ink,
+                  width: WayvStroke.regular,
+                ),
+                boxShadow: WayvShadows.small,
+              ),
+              child: Icon(icon, color: WayvColors.ink, size: 28),
             ),
-            child: Icon(icon, color: WayvColors.ink, size: 28),
-          ),
-          const SizedBox(height: WayvSpace.lg),
-          Text(title, style: WayvText.heading, textAlign: TextAlign.center),
-          if (message != null) ...[
-            const SizedBox(height: WayvSpace.xs),
-            Text(message!, style: WayvText.secondary, textAlign: TextAlign.center),
+            const SizedBox(height: WayvSpace.lg),
+            Text(title, style: WayvText.heading, textAlign: TextAlign.center),
+            if (message != null) ...[
+              const SizedBox(height: WayvSpace.xs),
+              Text(
+                message!,
+                style: WayvText.secondary,
+                textAlign: TextAlign.center,
+              ),
+            ],
+            if (actionLabel != null && onAction != null) ...[
+              const SizedBox(height: WayvSpace.xl),
+              WayvButton(
+                label: actionLabel!,
+                onPressed: onAction,
+                expand: false,
+                variant: WayvButtonVariant.secondary,
+              ),
+            ],
           ],
-          if (actionLabel != null && onAction != null) ...[
-            const SizedBox(height: WayvSpace.xl),
-            WayvButton(
-              label: actionLabel!,
-              onPressed: onAction,
-              expand: false,
-              variant: WayvButtonVariant.secondary,
-            ),
-          ],
-        ]),
+        ),
       ),
     );
   }
@@ -170,13 +199,13 @@ class WayvEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _MessageState(
-        icon: icon,
-        tint: WayvColors.textSecondary,
-        title: title,
-        message: message,
-        actionLabel: actionLabel,
-        onAction: onAction,
-      );
+    icon: icon,
+    tint: WayvColors.textSecondary,
+    title: title,
+    message: message,
+    actionLabel: actionLabel,
+    onAction: onAction,
+  );
 }
 
 class WayvErrorState extends StatelessWidget {
@@ -195,13 +224,13 @@ class WayvErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _MessageState(
-        icon: icon,
-        tint: WayvColors.danger,
-        title: title,
-        message: message,
-        actionLabel: onRetry == null ? null : 'Try again',
-        onAction: onRetry,
-      );
+    icon: icon,
+    tint: WayvColors.danger,
+    title: title,
+    message: message,
+    actionLabel: onRetry == null ? null : 'Try again',
+    onAction: onRetry,
+  );
 }
 
 class WayvSuccessState extends StatelessWidget {
@@ -222,13 +251,13 @@ class WayvSuccessState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _MessageState(
-        icon: icon,
-        tint: WayvColors.lime,
-        title: title,
-        message: message,
-        actionLabel: actionLabel,
-        onAction: onAction,
-      );
+    icon: icon,
+    tint: WayvColors.lime,
+    title: title,
+    message: message,
+    actionLabel: actionLabel,
+    onAction: onAction,
+  );
 }
 
 /// Loads [future] and shows the matching state: skeleton while loading,
@@ -274,7 +303,8 @@ class _WayvAsyncViewState<T> extends State<WayvAsyncView<T>> {
       builder: (context, snap) {
         final Widget child;
         if (snap.connectionState != ConnectionState.done) {
-          child = widget.loading ??
+          child =
+              widget.loading ??
               ListView(
                 padding: const EdgeInsets.all(WayvSpace.page),
                 physics: const NeverScrollableScrollPhysics(),
@@ -298,7 +328,10 @@ class _WayvAsyncViewState<T> extends State<WayvAsyncView<T>> {
         }
         return AnimatedSwitcher(
           duration: WayvMotion.of(context, WayvMotion.medium),
-          child: KeyedSubtree(key: ValueKey(snap.connectionState.name + snap.hasError.toString()), child: child),
+          child: KeyedSubtree(
+            key: ValueKey(snap.connectionState.name + snap.hasError.toString()),
+            child: child,
+          ),
         );
       },
     );
