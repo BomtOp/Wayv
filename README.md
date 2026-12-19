@@ -25,6 +25,16 @@ that runs the real backup flow.
   <img src="wayv/wayv_flutter/test/goldens/screens/09_results.png" width="240" alt="Ranked ride matches">
 </p>
 
+## For the judges: where to look
+
+| Criterion | What to check |
+| --- | --- |
+| **Prototype development** | A working Android app and web app, deployed on Serverpod Cloud. Open https://wayvitis.serverpod.space, or scan the QR under Profile → Show judges. |
+| **Technical implementation** | Flutter app, Serverpod 4.2 server, PostgreSQL. The pure-Dart matching engine (`wayv_matching`) scores route overlap, detour, time windows and walking distance. Live updates use Serverpod streams. Voice uses Gnani speech-to-text on the server. Strict lints with zero analyzer issues, and CI on every push. |
+| **Functionality** | Ride matching with reasons for each match. A backup driver or standby rider when someone cancels. Voice commands in English, Hindi and Telugu, with a typed fallback. A fair fare split with UPI. Reliability scores, communities, rewards and leaderboards. |
+| **Practical applicability** | Built for Indian commutes: UPI payments, verified college and company communities, women-only rides, bikes as well as cars, and voice in local languages. The simulation below shows how many riders backup matching rescues when drivers cancel. |
+| **Presentation and demonstration** | On the live judge view (`?judge=<ride>`), press **Driver cancels** and watch every phone move the riders to a new car within milliseconds. You can also say "I'm running late" in Hindi to the app. |
+
 ## Features
 
 - **Smart ride matching.** Wayv checks route overlap, the driver's extra
