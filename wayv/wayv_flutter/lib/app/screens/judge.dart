@@ -178,7 +178,31 @@ class _JudgeLiveScreenState extends State<JudgeLiveScreen> {
   @override
   void initState() {
     super.initState();
+    unawaited(_loadNow());
     _subscribe();
+  }
+
+  /// A plain request answers in well under a second, while the live stream
+  /// can take a while to connect on a judge's phone: show the ride at once.
+  Future<void> _loadNow() async {
+    final c = _client;
+    if (c == null) return;
+    try {
+      final s = await c.judge.current(_rideId);
+      if (!mounted || _state != null) return;
+      if (s.group.id != null && s.group.id != _rideId) {
+        _rideId = s.group.id!;
+        _subscribe();
+      }
+      setState(() {
+        _state = s;
+        _error = null;
+      });
+    } catch (_) {
+      if (mounted && _state == null) {
+        setState(() => _error = 'This demo ride could not be found.');
+      }
+    }
   }
 
   @override
