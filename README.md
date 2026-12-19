@@ -1,5 +1,7 @@
 # Wayv: carpooling that doesn't break when plans do
 
+[![CI](https://github.com/BomtOp/Wayv/actions/workflows/ci.yml/badge.svg)](https://github.com/BomtOp/Wayv/actions/workflows/ci.yml)
+
 Wayv matches commuters on the same route into shared rides, splits the cost
 fairly, and when a driver cancels, it moves the riders to a backup driver in
 milliseconds. You can run your ride by voice in English, Hindi or Telugu.
@@ -130,6 +132,8 @@ To serve the web build and the judge view from the server, run
 Every package uses strict lints (the recommended set plus extras such as
 `unawaited_futures`, `prefer_final_locals` and `directives_ordering`) and
 analyzes with zero issues, infos included. The code is `dart format`-clean.
+GitHub Actions checks formatting, runs the analyzer and runs the tests on
+every push.
 
 ```sh
 cd wayv/wayv_server/packages/wayv_matching && dart test   # matching engine scenarios

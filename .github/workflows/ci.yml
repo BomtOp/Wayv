@@ -1,0 +1,100 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: 3.50.3
+
+jobs:
+  matching-engine:
+    name: Matching engine (pure Dart)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/wayv_matching
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: dart pub get
+      - name: Format
+        run: dart format --output=none --set-exit-if-changed lib test bin
+      - name: Analyze
+        run: dart analyze --fatal-infos
+      - name: Test
+        run: dart test
+      - name: Backup simulation (smoke run)
+        run: dart run bin/backup_sim.dart 50 0.10 0.08 7 15
+
+  design-system:
+    name: Design system (wayv_theme)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/wayv_theme
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Format
+        run: dart format --output=none --set-exit-if-changed lib test
+      - name: Analyze
+        run: flutter analyze --fatal-infos
+      - name: Test (golden images are checked on macOS only)
+        run: flutter test --exclude-tags golden
+
+  app-and-server:
+    name: Flutter app + Serverpod server
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: wayv
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Get packages (pub workspace)
+        run: flutter pub get
+      - name: Format (hand-written code)
+        run: |
+          dart format --output=none --set-exit-if-changed \
+            wayv_flutter/lib wayv_flutter/test \
+            wayv_server/bin wayv_server/test/unit \
+            wayv_server/packages/wayv_matching/lib \
+            $(find wayv_server/lib -name '*.dart' -not -path '*/generated/*') \
+            $(find wayv_server/test/integration -maxdepth 1 -name '*.dart')
+      - name: Analyze server
+        working-directory: wayv/wayv_server
+        run: dart analyze --fatal-infos
+      - name: Analyze client
+        working-directory: wayv/wayv_client
+        run: dart analyze --fatal-infos
+      - name: Analyze app
+        working-directory: wayv/wayv_flutter
+        run: flutter analyze --fatal-infos
+      - name: Server unit tests
+        working-directory: wayv/wayv_server
+        run: dart test test/unit
+      - name: App tests (golden images are checked on macOS only)
+        working-directory: wayv/wayv_flutter
+        run: flutter test --exclude-tags golden
