@@ -42,6 +42,7 @@ import 'dtos/match_search_dto.dart' as _ijq7wkja;
 import 'dtos/partner_recommendation_dto.dart' as _ip86cuk3;
 import 'dtos/rewards_dto.dart' as _iaunbc73;
 import 'dtos/ride_state_dto.dart' as _iacr3rzf;
+import 'dtos/voice_command_dto.dart' as _ifo3a6fu;
 import 'dtos/wallet_dto.dart' as _it6c7dhx;
 import 'greetings/greeting.dart' as _izw8z7ou;
 import 'payment_record.dart' as _igs2b102;
@@ -66,6 +67,7 @@ export 'dtos/match_search_dto.dart';
 export 'dtos/partner_recommendation_dto.dart';
 export 'dtos/rewards_dto.dart';
 export 'dtos/ride_state_dto.dart';
+export 'dtos/voice_command_dto.dart';
 export 'dtos/wallet_dto.dart';
 export 'greetings/greeting.dart';
 export 'payment_record.dart';
@@ -105,6 +107,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_ip86cuk3.PartnerRecommendationDto>,
           _isc.getType<_iaunbc73.RewardsDto>,
           _isc.getType<_iacr3rzf.RideStateDto>,
+          _isc.getType<_ifo3a6fu.VoiceCommandDto>,
           _isc.getType<_it6c7dhx.WalletDto>,
           _isc.getType<_izw8z7ou.Greeting>,
           _isc.getType<_igs2b102.PaymentRecord>,
@@ -129,6 +132,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_ip86cuk3.PartnerRecommendationDto?>,
           _isc.getType<_iaunbc73.RewardsDto?>,
           _isc.getType<_iacr3rzf.RideStateDto?>,
+          _isc.getType<_ifo3a6fu.VoiceCommandDto?>,
           _isc.getType<_it6c7dhx.WalletDto?>,
           _isc.getType<_izw8z7ou.Greeting?>,
           _isc.getType<_igs2b102.PaymentRecord?>,
@@ -175,6 +179,7 @@ class Protocol extends _isc.SerializationManager
           'PartnerRecommendationDto',
           'RewardsDto',
           'RideStateDto',
+          'VoiceCommandDto',
           'WalletDto',
           'Greeting',
           'PaymentRecord',
@@ -255,6 +260,9 @@ class Protocol extends _isc.SerializationManager
     }
     if (t == _iacr3rzf.RideStateDto) {
       return _iacr3rzf.RideStateDto.fromJson(data) as T;
+    }
+    if (t == _ifo3a6fu.VoiceCommandDto) {
+      return _ifo3a6fu.VoiceCommandDto.fromJson(data) as T;
     }
     if (t == _it6c7dhx.WalletDto) {
       return _it6c7dhx.WalletDto.fromJson(data) as T;
@@ -348,6 +356,10 @@ class Protocol extends _isc.SerializationManager
     }
     if (t == _isc.getType<_iacr3rzf.RideStateDto?>()) {
       return (data != null ? _iacr3rzf.RideStateDto.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ifo3a6fu.VoiceCommandDto?>()) {
+      return (data != null ? _ifo3a6fu.VoiceCommandDto.fromJson(data) : null)
+          as T;
     }
     if (t == _isc.getType<_it6c7dhx.WalletDto?>()) {
       return (data != null ? _it6c7dhx.WalletDto.fromJson(data) : null) as T;
@@ -510,6 +522,7 @@ class Protocol extends _isc.SerializationManager
       _ip86cuk3.PartnerRecommendationDto => 'PartnerRecommendationDto',
       _iaunbc73.RewardsDto => 'RewardsDto',
       _iacr3rzf.RideStateDto => 'RideStateDto',
+      _ifo3a6fu.VoiceCommandDto => 'VoiceCommandDto',
       _it6c7dhx.WalletDto => 'WalletDto',
       _izw8z7ou.Greeting => 'Greeting',
       _igs2b102.PaymentRecord => 'PaymentRecord',
@@ -563,6 +576,8 @@ class Protocol extends _isc.SerializationManager
         return 'RewardsDto';
       case _iacr3rzf.RideStateDto():
         return 'RideStateDto';
+      case _ifo3a6fu.VoiceCommandDto():
+        return 'VoiceCommandDto';
       case _it6c7dhx.WalletDto():
         return 'WalletDto';
       case _izw8z7ou.Greeting():
@@ -647,6 +662,9 @@ class Protocol extends _isc.SerializationManager
     }
     if (dataClassName == 'RideStateDto') {
       return deserialize<_iacr3rzf.RideStateDto>(data['data']);
+    }
+    if (dataClassName == 'VoiceCommandDto') {
+      return deserialize<_ifo3a6fu.VoiceCommandDto>(data['data']);
     }
     if (dataClassName == 'WalletDto') {
       return deserialize<_it6c7dhx.WalletDto>(data['data']);

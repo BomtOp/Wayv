@@ -13,6 +13,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
 import 'dart:io' as _idi;
+import 'dart:typed_data' as _idt;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
     as _iacs;
@@ -40,6 +41,8 @@ import 'package:wayv_server/src/generated/dtos/partner_recommendation_dto.dart'
 import 'package:wayv_server/src/generated/dtos/rewards_dto.dart' as _ikdwi4cw;
 import 'package:wayv_server/src/generated/dtos/ride_state_dto.dart'
     as _ifgp119i;
+import 'package:wayv_server/src/generated/dtos/voice_command_dto.dart'
+    as _i2pnev2t;
 import 'package:wayv_server/src/generated/dtos/wallet_dto.dart' as _iz1cblg2;
 import 'package:wayv_server/src/generated/future_calls.dart' as _i8u9dxl4;
 import 'package:wayv_server/src/generated/future_calls_generated_models/pre_ride_reminder_future_call_check_commitment_model.dart'
@@ -197,11 +200,15 @@ class TestEndpoints {
 
   late final _CommuteEndpoint commute;
 
+  late final _JudgeEndpoint judge;
+
   late final _MatchingEndpoint matching;
 
   late final _RewardsEndpoint rewards;
 
   late final _RideEndpoint ride;
+
+  late final _VoiceEndpoint voice;
 
   late final _WalletEndpoint wallet;
 
@@ -235,6 +242,10 @@ class _InternalTestEndpoints extends TestEndpoints
       endpoints,
       serializationManager,
     );
+    judge = _JudgeEndpoint(
+      endpoints,
+      serializationManager,
+    );
     matching = _MatchingEndpoint(
       endpoints,
       serializationManager,
@@ -244,6 +255,10 @@ class _InternalTestEndpoints extends TestEndpoints
       serializationManager,
     );
     ride = _RideEndpoint(
+      endpoints,
+      serializationManager,
+    );
+    voice = _VoiceEndpoint(
       endpoints,
       serializationManager,
     );
@@ -1147,6 +1162,112 @@ class _CommuteEndpoint {
   }
 }
 
+class _JudgeEndpoint {
+  _JudgeEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Stream<_ifgp119i.RideStateDto> watch(
+    _ist.TestSessionBuilder sessionBuilder,
+    int rideGroupId,
+  ) {
+    var _localTestStreamManager =
+        _ist.TestStreamManager<_ifgp119i.RideStateDto>();
+    _ist.callStreamFunctionAndHandleExceptions(
+      () async {
+        var _localUniqueSession =
+            (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+              endpoint: 'judge',
+              method: 'watch',
+            );
+        var _localCallContext = await _endpointDispatch
+            .getMethodStreamCallContext(
+              createSessionCallback: (_) => _localUniqueSession,
+              endpointPath: 'judge',
+              methodName: 'watch',
+              arguments: {'rideGroupId': rideGroupId},
+              requestedInputStreams: [],
+              serializationManager: _serializationManager,
+            );
+        await _localTestStreamManager.callStreamMethod(
+          _localCallContext,
+          _localUniqueSession,
+          {},
+        );
+      },
+      _localTestStreamManager.outputStreamController,
+    );
+    return _localTestStreamManager.outputStreamController.stream;
+  }
+
+  _ida.Future<_ifgp119i.RideStateDto> current(
+    _ist.TestSessionBuilder sessionBuilder,
+    int rideGroupId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'judge',
+            method: 'current',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'judge',
+          methodName: 'current',
+          parameters: _ist.testObjectToJson({'rideGroupId': rideGroupId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_ifgp119i.RideStateDto>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_i8291jyh.BackupOutcomeDto> driverCancels(
+    _ist.TestSessionBuilder sessionBuilder,
+    int rideGroupId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'judge',
+            method: 'driverCancels',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'judge',
+          methodName: 'driverCancels',
+          parameters: _ist.testObjectToJson({'rideGroupId': rideGroupId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_i8291jyh.BackupOutcomeDto>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
 class _MatchingEndpoint {
   _MatchingEndpoint(
     this._endpointDispatch,
@@ -1870,6 +1991,93 @@ class _RideEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<_i8291jyh.BackupOutcomeDto>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
+class _VoiceEndpoint {
+  _VoiceEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<_i2pnev2t.VoiceCommandDto> command(
+    _ist.TestSessionBuilder sessionBuilder,
+    _idt.ByteData audio,
+    String fileName,
+    String userKey,
+    int? rideGroupId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'voice',
+            method: 'command',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'voice',
+          methodName: 'command',
+          parameters: _ist.testObjectToJson({
+            'audio': audio,
+            'fileName': fileName,
+            'userKey': userKey,
+            'rideGroupId': rideGroupId,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_i2pnev2t.VoiceCommandDto>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_i2pnev2t.VoiceCommandDto> typedCommand(
+    _ist.TestSessionBuilder sessionBuilder,
+    String text,
+    String userKey,
+    int? rideGroupId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'voice',
+            method: 'typedCommand',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'voice',
+          methodName: 'typedCommand',
+          parameters: _ist.testObjectToJson({
+            'text': text,
+            'userKey': userKey,
+            'rideGroupId': rideGroupId,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_i2pnev2t.VoiceCommandDto>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

@@ -452,7 +452,22 @@ class RideEndpoint extends Endpoint {
 
   /// Driver drops out: records late cancellation, refunds pending payments,
   /// and automatically re-homes [riderUserKey] onto the best backup driver (PS-1, PS-2, PS-3).
+  ///
+  /// Afterwards the cancelled ride is broadcast on its own channel, so every
+  /// phone and judge screen still watching it learns at once and can follow
+  /// the rider onto the backup ride.
   Future<BackupOutcomeDto> cancelDriver(
+    Session session,
+    int rideGroupId,
+    String riderUserKey,
+  ) async {
+    final outcome = await _cancelDriver(session, rideGroupId, riderUserKey);
+    final cancelled = await RideGroupRecord.db.findById(session, rideGroupId);
+    if (cancelled != null) await _broadcastState(session, cancelled);
+    return outcome;
+  }
+
+  Future<BackupOutcomeDto> _cancelDriver(
     Session session,
     int rideGroupId,
     String riderUserKey,

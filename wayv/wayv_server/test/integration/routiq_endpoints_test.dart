@@ -134,5 +134,58 @@ void main() {
       );
       expect(freeze.pointsSpent, 250);
     });
+    test('typed voice commands run the real ride logic (late, ETA, driver cancel)', () async {
+      final search = await endpoints.matching.findMatches(sessionBuilder, 'u_rohit');
+      final ride = await endpoints.ride
+          .confirmRide(sessionBuilder, 'u_rohit', search.feasible.first.offerKey);
+      final gid = ride.group.id!;
+
+      final late = await endpoints.voice.typedCommand(
+          sessionBuilder, 'मुझे दस मिनट देर होगी', 'u_rohit', gid);
+      expect(late.ok, isTrue);
+      expect(late.intent, 'runningLate');
+      expect(late.languageCode, 'hi-IN');
+      final chat = await endpoints.ride.listRideMessages(sessionBuilder, gid);
+      expect(chat.last.text, contains('10 min late'));
+
+      final eta = await endpoints.voice
+          .typedCommand(sessionBuilder, 'Where is my ride?', 'u_rohit', gid);
+      expect(eta.intent, 'eta');
+      expect(eta.outcome, contains('picks you up'));
+
+      final cancel = await endpoints.voice.typedCommand(
+          sessionBuilder, 'My driver cancelled', 'u_rohit', gid);
+      expect(cancel.ok, isTrue);
+      expect(cancel.intent, 'driverCancel');
+      expect(cancel.backup?.driverCancelled, isTrue);
+      expect(cancel.rideGroupId, isNot(gid));
+    });
+
+    test('judge view is scoped to the demo ride and drives the backup flow', () async {
+      final search = await endpoints.matching.findMatches(sessionBuilder, 'u_rohit');
+      final ride = await endpoints.ride
+          .confirmRide(sessionBuilder, 'u_rohit', search.feasible.first.offerKey);
+      final gid = ride.group.id!;
+
+      final now = await endpoints.judge.current(sessionBuilder, gid);
+      expect(now.group.id, gid);
+      expect(now.members.map((m) => m.riderUserKey), contains('u_rohit'));
+
+      final outcome = await endpoints.judge.driverCancels(sessionBuilder, gid);
+      expect(outcome.driverCancelled, isTrue);
+      expect(outcome.newRide, isNotNull);
+      expect(outcome.newRide!.group.id, isNot(gid));
+
+      // A second judge tapping again just follows the rider to the new ride.
+      final again = await endpoints.judge.driverCancels(sessionBuilder, gid);
+      expect(again.newRide?.group.id, outcome.newRide!.group.id);
+      final followed = await endpoints.judge.current(sessionBuilder, gid);
+      expect(followed.group.id, outcome.newRide!.group.id);
+
+      await expectLater(
+        endpoints.judge.current(sessionBuilder, 999999),
+        throwsA(anything),
+      );
+    });
   });
 }

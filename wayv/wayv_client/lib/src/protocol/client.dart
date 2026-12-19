@@ -11,6 +11,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _ida;
+import 'dart:typed_data' as _idt;
 import 'package:http/http.dart' as _i85jenna;
 import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
     as _iacc;
@@ -36,6 +37,8 @@ import 'package:wayv_client/src/protocol/dtos/partner_recommendation_dto.dart'
     as _ih3hei98;
 import 'package:wayv_client/src/protocol/dtos/rewards_dto.dart' as _iq6jto41;
 import 'package:wayv_client/src/protocol/dtos/ride_state_dto.dart' as _is3a799z;
+import 'package:wayv_client/src/protocol/dtos/voice_command_dto.dart'
+    as _ir8iarvg;
 import 'package:wayv_client/src/protocol/dtos/wallet_dto.dart' as _iqi530gx;
 import 'package:wayv_client/src/protocol/greetings/greeting.dart' as _i1rg0hl9;
 import 'package:wayv_client/src/protocol/payment_record.dart' as _i31a2t2b;
@@ -533,6 +536,48 @@ class EndpointCommute extends _isc.EndpointRef {
   );
 }
 
+/// Public, sign-in-free view for judges who scan the QR code on stage.
+///
+/// Scoped to the seeded demo ride only: every call checks that the ride
+/// involves one of the demo personas, and the only write a judge can make is
+/// "driver cancels", which runs the real backup-matching flow.
+/// {@category Endpoint}
+class EndpointJudge extends _isc.EndpointRef {
+  EndpointJudge(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'judge';
+
+  /// Live ride state, pushed on every change (same stream the phones use).
+  _ida.Stream<_is3a799z.RideStateDto> watch(int rideGroupId) =>
+      caller.callStreamingServerEndpoint<
+        _ida.Stream<_is3a799z.RideStateDto>,
+        _is3a799z.RideStateDto
+      >(
+        'judge',
+        'watch',
+        {'rideGroupId': rideGroupId},
+        {},
+      );
+
+  /// One-off read, also used to follow a rider onto their backup ride.
+  _ida.Future<_is3a799z.RideStateDto> current(int rideGroupId) =>
+      caller.callServerEndpoint<_is3a799z.RideStateDto>(
+        'judge',
+        'current',
+        {'rideGroupId': rideGroupId},
+      );
+
+  /// The big red button: the driver drops out and Wayv re-homes the demo
+  /// rider onto the best backup driver. Idempotent when several judges tap.
+  _ida.Future<_i3fo78q1.BackupOutcomeDto> driverCancels(int rideGroupId) =>
+      caller.callServerEndpoint<_i3fo78q1.BackupOutcomeDto>(
+        'judge',
+        'driverCancels',
+        {'rideGroupId': rideGroupId},
+      );
+}
+
 /// Server-side ride matching & personalised partner recommendations (PS-1, PS-4, PS-5).
 /// {@category Endpoint}
 class EndpointMatching extends _isc.EndpointRef {
@@ -779,6 +824,10 @@ class EndpointRide extends _isc.EndpointRef {
 
   /// Driver drops out: records late cancellation, refunds pending payments,
   /// and automatically re-homes [riderUserKey] onto the best backup driver (PS-1, PS-2, PS-3).
+  ///
+  /// Afterwards the cancelled ride is broadcast on its own channel, so every
+  /// phone and judge screen still watching it learns at once and can follow
+  /// the rider onto the backup ride.
   _ida.Future<_i3fo78q1.BackupOutcomeDto> cancelDriver(
     int rideGroupId,
     String riderUserKey,
@@ -788,6 +837,51 @@ class EndpointRide extends _isc.EndpointRef {
     {
       'rideGroupId': rideGroupId,
       'riderUserKey': riderUserKey,
+    },
+  );
+}
+
+/// Hands-free ride control: a commuter holds the mic, speaks in English,
+/// Hindi or Telugu, Gnani Vachana transcribes it, and the command runs
+/// through the same ride logic the buttons use, so every phone watching the
+/// ride updates live.
+/// {@category Endpoint}
+class EndpointVoice extends _isc.EndpointRef {
+  EndpointVoice(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'voice';
+
+  /// Transcribes [audio] with Gnani and executes the spoken command for
+  /// [userKey] on [rideGroupId] (or the speaker's active ride when null).
+  _ida.Future<_ir8iarvg.VoiceCommandDto> command(
+    _idt.ByteData audio,
+    String fileName,
+    String userKey,
+    int? rideGroupId,
+  ) => caller.callServerEndpoint<_ir8iarvg.VoiceCommandDto>(
+    'voice',
+    'command',
+    {
+      'audio': audio,
+      'fileName': fileName,
+      'userKey': userKey,
+      'rideGroupId': rideGroupId,
+    },
+  );
+
+  /// Typed fallback for noisy venues: same intents, no audio.
+  _ida.Future<_ir8iarvg.VoiceCommandDto> typedCommand(
+    String text,
+    String userKey,
+    int? rideGroupId,
+  ) => caller.callServerEndpoint<_ir8iarvg.VoiceCommandDto>(
+    'voice',
+    'typedCommand',
+    {
+      'text': text,
+      'userKey': userKey,
+      'rideGroupId': rideGroupId,
     },
   );
 }
@@ -915,11 +1009,15 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointCommute commute = EndpointCommute(this);
 
+  late final EndpointJudge judge = EndpointJudge(this);
+
   late final EndpointMatching matching = EndpointMatching(this);
 
   late final EndpointRewards rewards = EndpointRewards(this);
 
   late final EndpointRide ride = EndpointRide(this);
+
+  late final EndpointVoice voice = EndpointVoice(this);
 
   late final EndpointWallet wallet = EndpointWallet(this);
 
@@ -934,9 +1032,11 @@ class Client extends _isc.ServerpodClientShared {
     'bootstrap': bootstrap,
     'community': community,
     'commute': commute,
+    'judge': judge,
     'matching': matching,
     'rewards': rewards,
     'ride': ride,
+    'voice': voice,
     'wallet': wallet,
     'greeting': greeting,
   };

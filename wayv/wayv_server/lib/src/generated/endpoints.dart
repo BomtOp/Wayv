@@ -10,6 +10,7 @@
 // ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'dart:typed_data' as _idt;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
     as _iacs;
@@ -22,9 +23,11 @@ import '../auth/jwt_refresh_endpoint.dart' as _inwq3ztq;
 import '../endpoints/bootstrap_endpoint.dart' as _ichzvi9e;
 import '../endpoints/community_endpoint.dart' as _ijv9oep2;
 import '../endpoints/commute_endpoint.dart' as _iqv6z7d8;
+import '../endpoints/judge_endpoint.dart' as _iolgfhr8;
 import '../endpoints/matching_endpoint.dart' as _ixatf4tg;
 import '../endpoints/rewards_endpoint.dart' as _i8yqs4fz;
 import '../endpoints/ride_endpoint.dart' as _irslfrr6;
+import '../endpoints/voice_endpoint.dart' as _iq0gswfc;
 import '../endpoints/wallet_endpoint.dart' as _iid0rsw0;
 import '../greetings/greeting_endpoint.dart' as _il624ik7;
 export 'future_calls.dart' show ServerpodFutureCallsGetter;
@@ -72,6 +75,12 @@ class Endpoints extends _is.EndpointDispatch {
           'commute',
           null,
         ),
+      'judge': _iolgfhr8.JudgeEndpoint()
+        ..initialize(
+          server,
+          'judge',
+          null,
+        ),
       'matching': _ixatf4tg.MatchingEndpoint()
         ..initialize(
           server,
@@ -88,6 +97,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'ride',
+          null,
+        ),
+      'voice': _iq0gswfc.VoiceEndpoint()
+        ..initialize(
+          server,
+          'voice',
           null,
         ),
       'wallet': _iid0rsw0.WalletEndpoint()
@@ -697,6 +712,71 @@ class Endpoints extends _is.EndpointDispatch {
         ),
       },
     );
+    connectors['judge'] = _is.EndpointConnector(
+      name: 'judge',
+      endpoint: endpoints['judge']!,
+      methodConnectors: {
+        'current': _is.MethodConnector(
+          name: 'current',
+          params: {
+            'rideGroupId': _is.ParameterDescription(
+              name: 'rideGroupId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['judge'] as _iolgfhr8.JudgeEndpoint).current(
+                    session,
+                    params['rideGroupId'],
+                  ),
+        ),
+        'driverCancels': _is.MethodConnector(
+          name: 'driverCancels',
+          params: {
+            'rideGroupId': _is.ParameterDescription(
+              name: 'rideGroupId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['judge'] as _iolgfhr8.JudgeEndpoint).driverCancels(
+                    session,
+                    params['rideGroupId'],
+                  ),
+        ),
+        'watch': _is.MethodStreamConnector(
+          name: 'watch',
+          params: {
+            'rideGroupId': _is.ParameterDescription(
+              name: 'rideGroupId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          streamParams: {},
+          returnType: _is.MethodStreamReturnType.streamType,
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+                Map<String, Stream> streamParams,
+              ) => (endpoints['judge'] as _iolgfhr8.JudgeEndpoint).watch(
+                session,
+                params['rideGroupId'],
+              ),
+        ),
+      },
+    );
     connectors['matching'] = _is.EndpointConnector(
       name: 'matching',
       endpoint: endpoints['matching']!,
@@ -1183,6 +1263,80 @@ class Endpoints extends _is.EndpointDispatch {
                 session,
                 params['rideGroupId'],
               ),
+        ),
+      },
+    );
+    connectors['voice'] = _is.EndpointConnector(
+      name: 'voice',
+      endpoint: endpoints['voice']!,
+      methodConnectors: {
+        'command': _is.MethodConnector(
+          name: 'command',
+          params: {
+            'audio': _is.ParameterDescription(
+              name: 'audio',
+              type: _is.getType<_idt.ByteData>(),
+              nullable: false,
+            ),
+            'fileName': _is.ParameterDescription(
+              name: 'fileName',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'userKey': _is.ParameterDescription(
+              name: 'userKey',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'rideGroupId': _is.ParameterDescription(
+              name: 'rideGroupId',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['voice'] as _iq0gswfc.VoiceEndpoint).command(
+                    session,
+                    params['audio'],
+                    params['fileName'],
+                    params['userKey'],
+                    params['rideGroupId'],
+                  ),
+        ),
+        'typedCommand': _is.MethodConnector(
+          name: 'typedCommand',
+          params: {
+            'text': _is.ParameterDescription(
+              name: 'text',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'userKey': _is.ParameterDescription(
+              name: 'userKey',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'rideGroupId': _is.ParameterDescription(
+              name: 'rideGroupId',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['voice'] as _iq0gswfc.VoiceEndpoint).typedCommand(
+                    session,
+                    params['text'],
+                    params['userKey'],
+                    params['rideGroupId'],
+                  ),
         ),
       },
     );

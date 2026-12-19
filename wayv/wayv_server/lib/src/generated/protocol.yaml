@@ -28,6 +28,10 @@ commute:
   - saveCommute:
   - listActiveOffers:
   - publishOffer:
+judge:
+  - watch:
+  - current:
+  - driverCancels:
 matching:
   - findMatches:
   - getRecommendations:
@@ -52,6 +56,9 @@ ride:
   - rateRide:
   - cancelRider:
   - cancelDriver:
+voice:
+  - command:
+  - typedCommand:
 wallet:
   - getWallet:
   - markPaid:

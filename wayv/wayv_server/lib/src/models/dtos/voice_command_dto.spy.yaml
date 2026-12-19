@@ -1,0 +1,16 @@
+class: VoiceCommandDto
+fields:
+  ### What Gnani heard (or what was typed).
+  transcript: String
+  ### BCP-47 language Gnani detected, e.g. en-IN, hi-IN, te-IN.
+  languageCode: String
+  ### driverCancel, riderCancel, runningLate, eta or unknown.
+  intent: String
+  ### Human-readable result shown in the app's speech bubble.
+  outcome: String
+  ok: bool
+  ### Machine-readable failure, e.g. gnani_auth, gnani_timeout, no_ride.
+  errorType: String?
+  backup: BackupOutcomeDto?
+  ### The ride the speaker is on after the command ran.
+  rideGroupId: int?
