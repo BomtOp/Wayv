@@ -1,11 +1,14 @@
 // Renders every main screen to a PNG for visual review:
 //   flutter test test/screens_test.dart --update-goldens
 // Images land in test/goldens/screens/.
+@Tags(['golden'])
+library;
+
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:wayv/app/app.dart';
 import 'package:wayv/app/data/seed.dart';
 import 'package:wayv/app/data/store.dart';
@@ -22,7 +25,8 @@ Future<void> _fonts() async {
   Future<void> load(String family, String path) async {
     final f = File(path);
     if (!f.existsSync()) return;
-    final loader = FontLoader(family)..addFont(Future.value(ByteData.sublistView(f.readAsBytesSync())));
+    final loader = FontLoader(family)
+      ..addFont(Future.value(ByteData.sublistView(f.readAsBytesSync())));
     await loader.load();
   }
 
@@ -34,14 +38,22 @@ Future<void> _fonts() async {
   await load('packages/wayv_theme/Bangers', '$theme/Bangers.ttf');
   final comic = FontLoader('packages/wayv_theme/ComicNeue');
   for (final f in ['ComicNeue-Regular.ttf', 'ComicNeue-Bold.ttf']) {
-    comic.addFont(Future.value(ByteData.sublistView(File('$theme/$f').readAsBytesSync())));
+    comic.addFont(
+      Future.value(ByteData.sublistView(File('$theme/$f').readAsBytesSync())),
+    );
   }
   await comic.load();
   final root = Platform.environment['FLUTTER_ROOT'];
   if (root != null) {
-    await load('MaterialIcons', '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+    await load(
+      'MaterialIcons',
+      '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+    );
   }
 }
+
+/// Stands in for search times that the app measures with a real stopwatch.
+const _pinnedSearch = Duration(milliseconds: 42);
 
 /// Looping cartoon animations never settle, so pump a fixed time instead.
 Future<void> _settle(WidgetTester t, [int ms = 1800]) async {
@@ -58,7 +70,10 @@ Future<void> _phone(WidgetTester t) async {
 }
 
 Future<void> _shot(WidgetTester t, String name) async {
-  await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/screens/$name.png'));
+  await expectLater(
+    find.byType(MaterialApp),
+    matchesGoldenFile('goldens/screens/$name.png'),
+  );
 }
 
 AppStore _store({Person persona = personaRohit}) {
@@ -93,21 +108,30 @@ void main() {
 
   testWidgets('03 sign in', (t) async {
     await _phone(t);
-    await t.pumpWidget(RoutiqApp(home: const SignInScreen(), store: AppStore()));
+    await t.pumpWidget(
+      RoutiqApp(home: const SignInScreen(), store: AppStore()),
+    );
     await _settle(t);
     await _shot(t, '03_sign_in');
   });
 
   testWidgets('04 verify', (t) async {
     await _phone(t);
-    await t.pumpWidget(RoutiqApp(home: const VerifyCommunityScreen(), store: AppStore()));
+    await t.pumpWidget(
+      RoutiqApp(home: const VerifyCommunityScreen(), store: AppStore()),
+    );
     await _settle(t);
     await _shot(t, '04_verify');
   });
 
   testWidgets('05 commute setup', (t) async {
     await _phone(t);
-    await t.pumpWidget(RoutiqApp(home: const CommuteSetupScreen(firstRun: true), store: _store()));
+    await t.pumpWidget(
+      RoutiqApp(
+        home: const CommuteSetupScreen(firstRun: true),
+        store: _store(),
+      ),
+    );
     await _settle(t);
     await _shot(t, '05_commute');
   });
@@ -133,10 +157,15 @@ void main() {
     await _phone(t);
     final s = _store();
     await t.pumpWidget(RoutiqApp(home: const MatchingScreen(), store: s));
-    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await t.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
     await t.pump();
+    // The search time on screen is measured live; pin it for a stable image.
+    s.lastSearch = _pinnedSearch;
     await t.pump(const Duration(milliseconds: 1500));
     await _shot(t, '08a_matching_mid');
+    s.lastSearch = _pinnedSearch;
     await t.pump(const Duration(milliseconds: 1400));
     await t.pump(const Duration(milliseconds: 600));
     await _settle(t);
@@ -163,10 +192,21 @@ void main() {
       await s.findMatches();
       await s.confirm(s.feasibleMatches.first);
     });
-    await t.pumpWidget(RoutiqApp(home: const AppShell(initialTab: 2), store: s));
+    await t.pumpWidget(
+      RoutiqApp(home: const AppShell(initialTab: 2), store: s),
+    );
     await _settle(t);
     await _shot(t, '11_ride');
     await t.runAsync(s.simulateDriverCancels);
+    final b = s.lastBackup!;
+    s.lastBackup = BackupOutcome(
+      cancelledName: b.cancelledName,
+      driverCancelled: b.driverCancelled,
+      newMatch: b.newMatch,
+      joinedNames: b.joinedNames,
+      searchTime: _pinnedSearch,
+      live: b.live,
+    );
     await t.pumpWidget(RoutiqApp(home: const BackupScreen(), store: s));
     await t.pump(const Duration(milliseconds: 1200));
     await _settle(t);
@@ -179,7 +219,9 @@ void main() {
     await _shot(t, '13_complete');
   });
 
-  testWidgets('16 reliability, 17 rewards, 18 leaderboard, 19 community', (t) async {
+  testWidgets('16 reliability, 17 rewards, 18 leaderboard, 19 community', (
+    t,
+  ) async {
     await _phone(t);
     final s = _store();
     await t.pumpWidget(RoutiqApp(home: const ReliabilityScreen(), store: s));
@@ -189,7 +231,9 @@ void main() {
     await _settle(t);
     await _shot(t, '17_rewards');
     await t.pumpWidget(const SizedBox());
-    await t.pumpWidget(RoutiqApp(home: const RewardsScreen(initialTab: 1), store: s));
+    await t.pumpWidget(
+      RoutiqApp(home: const RewardsScreen(initialTab: 1), store: s),
+    );
     await _settle(t);
     await _shot(t, '18_leaderboard');
     await t.pumpWidget(RoutiqApp(home: const CommunityScreen(), store: s));
@@ -201,7 +245,9 @@ void main() {
     await _phone(t);
     final s = _store(persona: personaAsha);
     await t.runAsync(s.formMyGroup);
-    await t.pumpWidget(RoutiqApp(home: const AppShell(initialTab: 2), store: s));
+    await t.pumpWidget(
+      RoutiqApp(home: const AppShell(initialTab: 2), store: s),
+    );
     await _settle(t);
     await _shot(t, '20_driver_ride');
   });

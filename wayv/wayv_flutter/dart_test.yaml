@@ -1,0 +1,4 @@
+tags:
+  # Pixel comparisons. Font rendering differs between macOS and Linux, so CI
+  # skips these; run them on a Mac with `flutter test`.
+  golden:
