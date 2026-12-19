@@ -1,0 +1,11 @@
+class: RideChatMessage
+table: ride_chat_message
+fields:
+  rideGroupId: int
+  senderUserKey: String
+  senderName: String
+  text: String
+  createdAt: DateTime, default=now
+indexes:
+  ride_chat_group_idx:
+    fields: rideGroupId

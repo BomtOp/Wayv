@@ -73,15 +73,16 @@ class _WayvButtonState extends State<WayvButton> with SingleTickerProviderStateM
 
   @override
   Widget build(BuildContext context) {
-    final (bg, fg, border) = switch (widget.variant) {
-      WayvButtonVariant.primary => (WayvColors.cyan, WayvColors.onAccent, null),
-      WayvButtonVariant.secondary =>
-        (WayvColors.card, WayvColors.textPrimary, WayvColors.borderStrong),
-      WayvButtonVariant.ghost => (const Color(0x00000000), WayvColors.cyan, null),
-      WayvButtonVariant.danger => (const Color(0x26F2777A), WayvColors.danger, null),
+    final (bg, fg) = switch (widget.variant) {
+      WayvButtonVariant.primary => (WayvColors.cyan, WayvColors.ink),
+      WayvButtonVariant.secondary => (WayvColors.card, WayvColors.ink),
+      WayvButtonVariant.ghost => (const Color(0x00000000), WayvColors.ink),
+      WayvButtonVariant.danger => (WayvColors.danger, WayvColors.ink),
     };
+    final ghost = widget.variant == WayvButtonVariant.ghost;
     final disabled = widget.onPressed == null;
-    final height = widget.compact ? 40.0 : 54.0;
+    final height = widget.compact ? 42.0 : 56.0;
+    const depth = 4.0;
 
     final content = Row(
       mainAxisSize: widget.expand ? MainAxisSize.max : MainAxisSize.min,
@@ -96,10 +97,15 @@ class _WayvButtonState extends State<WayvButton> with SingleTickerProviderStateM
         if (!_busy)
           Flexible(
             child: Text(
-              widget.label,
+              widget.compact ? widget.label : widget.label.toUpperCase(),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: (widget.compact ? WayvText.bodyStrong : WayvText.button).copyWith(color: fg),
+              style: (widget.compact ? WayvText.bodyStrong : WayvText.button).copyWith(
+                color: fg,
+                decoration: ghost ? TextDecoration.underline : null,
+                decorationColor: WayvColors.cyan,
+                decorationThickness: 2.5,
+              ),
             ),
           ),
       ],
@@ -116,23 +122,36 @@ class _WayvButtonState extends State<WayvButton> with SingleTickerProviderStateM
         onTapUp: _enabled ? (_) => _animateTo(1) : null,
         onTapCancel: _enabled ? () => _animateTo(1) : null,
         onTap: _enabled ? _handleTap : null,
-        child: AnimatedBuilder(
-          animation: _scale,
-          builder: (context, child) => Transform.scale(scale: _scale.value, child: child),
-          child: AnimatedOpacity(
-            duration: WayvMotion.fast,
-            opacity: disabled ? 0.4 : 1,
-            child: Container(
-              height: height,
-              padding: EdgeInsets.symmetric(horizontal: widget.compact ? WayvSpace.md : WayvSpace.xl),
-              decoration: BoxDecoration(
-                color: bg,
-                borderRadius: WayvRadius.pillAll,
-                border: border == null ? null : Border.all(color: border),
-                boxShadow: widget.variant == WayvButtonVariant.primary && !disabled
-                    ? WayvShadows.accentGlow
-                    : null,
-              ),
+        child: Padding(
+          padding: EdgeInsets.only(bottom: ghost ? 0 : depth),
+          child: AnimatedBuilder(
+            animation: _scale,
+            builder: (context, child) {
+              // 0 at rest, 1 fully pressed into the shadow.
+              final press = ((1 - _scale.value) / (1 - WayvMotion.pressScale)).clamp(-0.4, 1.2);
+              final d = ghost || disabled ? 0.0 : depth * (1 - press);
+              return Transform.translate(
+                offset: Offset(0, depth - d - (ghost || disabled ? depth : 0)),
+                child: Container(
+                  height: height,
+                  padding: EdgeInsets.symmetric(horizontal: widget.compact ? WayvSpace.md : WayvSpace.xl),
+                  decoration: BoxDecoration(
+                    color: disabled && !ghost ? WayvColors.surface : bg,
+                    borderRadius: WayvRadius.pillAll,
+                    border: ghost
+                        ? null
+                        : Border.all(
+                            color: disabled ? WayvColors.textMuted : WayvColors.ink,
+                            width: WayvStroke.regular),
+                    boxShadow: d > 0 ? [BoxShadow(color: WayvColors.ink, offset: Offset(0, d))] : null,
+                  ),
+                  child: child,
+                ),
+              );
+            },
+            child: AnimatedOpacity(
+              duration: WayvMotion.fast,
+              opacity: disabled ? 0.45 : 1,
               child: content,
             ),
           ),

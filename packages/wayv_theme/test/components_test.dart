@@ -99,7 +99,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Something went wrong'), findsOneWidget);
     fail = false;
-    await tester.tap(find.text('Try again'));
+    await tester.tap(find.text('TRY AGAIN'));
     await tester.pump(const Duration(milliseconds: 20));
     await tester.pumpAndSettle();
     expect(find.text('No rides yet'), findsOneWidget);

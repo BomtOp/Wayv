@@ -1,5 +1,5 @@
 name: wayv_theme
-description: Wayv design system from the master brief. Midnight + electric cyan tokens, typography, motion rules and core components for Flutter.
+description: Wayv design system from the master brief. Comic paper-and-ink tokens, typography, motion rules and core components for Flutter.
 version: 0.1.0
 publish_to: none
 
@@ -24,3 +24,11 @@ flutter:
     - family: Inter
       fonts:
         - asset: fonts/Inter.ttf
+    - family: Bangers
+      fonts:
+        - asset: fonts/Bangers.ttf
+    - family: ComicNeue
+      fonts:
+        - asset: fonts/ComicNeue-Regular.ttf
+        - asset: fonts/ComicNeue-Bold.ttf
+          weight: 700

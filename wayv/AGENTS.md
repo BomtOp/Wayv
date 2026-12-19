@@ -1,4 +1,17 @@
-# Flutter & Serverpod project
+# ROUTIQ (Wayv) — Flutter & Serverpod project
+
+ROUTIQ is an intelligent carpooling and bike-pooling platform covering all five problem statements:
+- **PS-1 (Intelligent ride matching)**: Powered by `packages/wayv_matching` (hard constraints, detour optimisation, flexible time windows, recurring commutes, car/bike support, weighted compatibility score, pattern-based partner recommendations, and automatic re-matching).
+- **PS-2 (Fare splitting & payments)**: Cost-sharing `FareCalculator` (fuel + editable tolls & parking + detour-based charges), UPI Intent payments, status tracking, disputes, and refund/adjustment support.
+- **PS-3 (Reliability & no-show prevention)**: Transparent `ReliabilityScorer`, pre-ride attendance confirmation, live ride stage updates (`RideEndpoint.watchRide`), no-show reporting, driver/rider cancellation backup matching, star ratings, and trust profiles.
+- **PS-4 (Community & organic growth)**: Verified college/corporate communities with community-prioritized matching, announcements, campus ambassadors, demand density, and referral codes/tracking.
+- **PS-5 (Gamification & retention)**: Commute streaks, completion-based loyalty points, achievement badges, daily/weekly/campus challenges, green CO₂ & savings dashboard, leaderboards, and reward redemptions.
+
+### Architecture
+- `packages/wayv_matching`: Pure-Dart matching, fare, recommendation, and reliability engine.
+- `packages/wayv_theme`: Comic paper-and-ink Flutter design system (`buildWayvTheme()`, `WayvCard`, `WayvButton`, `ScoreRing`, `ToyFigure`, etc.).
+- `wayv/wayv_server`: Serverpod 4.2.0 backend with PostgreSQL models in `lib/src/models/`, idempotent demo seed & adapter in `lib/src/services/`, and 7 endpoints in `lib/src/endpoints/` (`BootstrapEndpoint`, `CommuteEndpoint`, `MatchingEndpoint`, `RideEndpoint`, `WalletEndpoint`, `CommunityEndpoint`, `RewardsEndpoint`).
+- `wayv/wayv_flutter`: Five-tab ROUTIQ app (`Home`, `Explore`, `Rides`, `Wallet`, `Profile`) backed by `AppStore`.
 
 This project is a Flutter app (frontend) backed by a Serverpod server (backend). Always build the app's backend with Serverpod.
 Build for multiple users, use Serverpod's built-in authentication, which is already set up in `lib/server.dart`. The database is PostgreSQL.
@@ -73,5 +86,3 @@ If the user asks you to test the app:
 3. Use `flutter_driver` (`dart` MCP) to navigate through the app
 
 The app is launched from `wayv_flutter/lib/driver.dart`, which starts the Flutter driver extension with text entry emulation turned off so the app stays usable by hand. To let the driver type, set `enableTextEntryEmulation: true` there and `hot_restart` the app.
-
-IMPORTANT: After building the first version of the app, update this AGENTS.md file with information about the app we're building. KEEP the info about `Serverpod App Studio`, keeping Serverpod up to date, putting the app online and the checklist. Remove this paragraph.

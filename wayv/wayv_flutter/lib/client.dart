@@ -24,9 +24,13 @@ final serverUrl = getServerUrl();
 /// instead of using a global client object. This is just a simple example.
 late final Client client;
 
+/// Non-null once [initializeClient] has run; null in offline widget tests.
+Client? maybeClient;
+
 Future<void> initializeClient() async {
   client = Client(await serverUrl)
     ..connectivityMonitor = FlutterConnectivityMonitor()
     ..authSessionManager = FlutterAuthSessionManager();
+  maybeClient = client;
   unawaited(client.auth.initialize());
 }

@@ -38,9 +38,12 @@ class ScoreRing extends StatelessWidget {
             child: Center(
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Text('${(t * 100).round()}%',
-                    style: (size >= 100 ? WayvText.numberL : WayvText.numberM)),
-                const SizedBox(height: 2),
-                Text(label, style: WayvText.caption, textAlign: TextAlign.center),
+                    style: WayvText.numberL.copyWith(fontSize: (size * 0.26).clamp(15, 34))),
+                if (size >= 76) ...[
+                  const SizedBox(height: 1),
+                  Text(label, style: WayvText.caption.copyWith(fontSize: (size * 0.12).clamp(10, 13)),
+                      textAlign: TextAlign.center),
+                ],
               ]),
             ),
           ),
@@ -58,24 +61,42 @@ class _RingPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset(stroke / 2, stroke / 2) & Size(size.width - stroke, size.height - stroke);
+    // Comic dial: ink ring, yellow track, blue fill, ink tick at the tip.
+    final ink = Paint()
+      ..color = WayvColors.ink
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke + 5;
+    canvas.drawArc(rect, 0, math.pi * 2, false, ink);
     final track = Paint()
-      ..color = WayvColors.cardRaised
+      ..color = WayvColors.limeSoft
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke;
     canvas.drawArc(rect, 0, math.pi * 2, false, track);
+    canvas.drawCircle(rect.center, rect.width / 2 - stroke / 2 - 2.5,
+        Paint()..color = WayvColors.card);
+    canvas.drawCircle(
+        rect.center,
+        rect.width / 2 - stroke / 2 - 2.5,
+        Paint()
+          ..color = WayvColors.ink
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5);
     if (t <= 0) return;
     final sweep = math.pi * 2 * t;
     final arc = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
-      ..strokeCap = StrokeCap.round
-      ..shader = SweepGradient(
-        startAngle: 0,
-        endAngle: math.max(sweep, 0.01),
-        colors: const [WayvColors.cyan, WayvColors.lime],
-        transform: const GradientRotation(-math.pi / 2),
-      ).createShader(rect);
+      ..color = WayvColors.cyan;
     canvas.drawArc(rect, -math.pi / 2, sweep, false, arc);
+    final a = -math.pi / 2 + sweep;
+    final r = rect.width / 2;
+    final c = rect.center;
+    canvas.drawLine(
+        c + Offset(math.cos(a), math.sin(a)) * (r - stroke / 2 - 2),
+        c + Offset(math.cos(a), math.sin(a)) * (r + stroke / 2 + 2),
+        Paint()
+          ..color = WayvColors.ink
+          ..strokeWidth = 3);
   }
 
   @override
@@ -101,10 +122,17 @@ class ScoreBar extends StatelessWidget {
           Text(valueText, style: WayvText.numberS),
         ]),
         const SizedBox(height: WayvSpace.xs),
-        ClipRRect(
+        Container(
+          height: 12,
+          decoration: BoxDecoration(
+            borderRadius: WayvRadius.pillAll,
+            border: Border.all(color: WayvColors.ink, width: 2),
+          ),
+          child: ClipRRect(
           borderRadius: WayvRadius.pillAll,
           child: SizedBox(
-            height: 6,
+            width: double.infinity,
+            height: 8,
             child: Stack(children: [
               const Positioned.fill(child: ColoredBox(color: WayvColors.cardRaised)),
               TweenAnimationBuilder<double>(
@@ -122,6 +150,7 @@ class ScoreBar extends StatelessWidget {
               ),
             ]),
           ),
+        ),
         ),
       ]),
     );

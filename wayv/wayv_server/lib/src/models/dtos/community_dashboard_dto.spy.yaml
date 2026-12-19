@@ -1,0 +1,10 @@
+class: CommunityDashboardDto
+fields:
+  community: Community
+  memberCount: int
+  ridesThisMonth: int
+  co2AvoidedKg: double
+  announcements: List<CommunityAnnouncement>
+  ambassadors: List<CommuterProfile>
+  areaDemand: Map<String, double>
+  leaderboard: List<LeaderboardEntryDto>

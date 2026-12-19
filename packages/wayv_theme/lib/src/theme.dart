@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'components/transitions.dart';
 import 'tokens.dart';
 import 'typography.dart';
 
@@ -8,7 +9,7 @@ import 'typography.dart';
 /// the brief instead of showing stock component-library styling.
 ThemeData buildWayvTheme() {
   const scheme = ColorScheme(
-    brightness: Brightness.dark,
+    brightness: Brightness.light,
     primary: WayvColors.cyan,
     onPrimary: WayvColors.onAccent,
     secondary: WayvColors.lime,
@@ -22,7 +23,7 @@ ThemeData buildWayvTheme() {
     surfaceContainerLow: WayvColors.surface,
     surfaceContainer: WayvColors.card,
     surfaceContainerHigh: WayvColors.cardRaised,
-    outline: WayvColors.borderStrong,
+    outline: WayvColors.ink,
     outlineVariant: WayvColors.border,
   );
 
@@ -42,20 +43,21 @@ ThemeData buildWayvTheme() {
 
   final inputBorder = OutlineInputBorder(
     borderRadius: WayvRadius.mdAll,
-    borderSide: const BorderSide(color: WayvColors.border),
+    borderSide: const BorderSide(color: WayvColors.ink, width: WayvStroke.regular),
   );
 
   return ThemeData(
     useMaterial3: true,
-    brightness: Brightness.dark,
+    brightness: Brightness.light,
     colorScheme: scheme,
     scaffoldBackgroundColor: WayvColors.background,
     canvasColor: WayvColors.background,
-    fontFamily: 'Inter',
+    // Package fonts register as packages/<pkg>/<family>.
+    fontFamily: 'packages/wayv_theme/ComicNeue',
     textTheme: textTheme,
     splashFactory: NoSplash.splashFactory,
     highlightColor: Colors.transparent,
-    dividerTheme: const DividerThemeData(color: WayvColors.border, thickness: 1, space: 1),
+    dividerTheme: const DividerThemeData(color: WayvColors.border, thickness: 1.5, space: 1.5),
     appBarTheme: AppBarTheme(
       backgroundColor: Colors.transparent,
       elevation: 0,
@@ -63,7 +65,7 @@ ThemeData buildWayvTheme() {
       centerTitle: false,
       titleTextStyle: WayvText.heading,
       iconTheme: const IconThemeData(color: WayvColors.textPrimary),
-      systemOverlayStyle: SystemUiOverlayStyle.light.copyWith(
+      systemOverlayStyle: SystemUiOverlayStyle.dark.copyWith(
         statusBarColor: Colors.transparent,
         systemNavigationBarColor: WayvColors.background,
       ),
@@ -78,46 +80,54 @@ ThemeData buildWayvTheme() {
       border: inputBorder,
       enabledBorder: inputBorder,
       focusedBorder: inputBorder.copyWith(
-          borderSide: const BorderSide(color: WayvColors.cyan, width: 1.5)),
-      errorBorder: inputBorder.copyWith(borderSide: const BorderSide(color: WayvColors.danger)),
+          borderSide: const BorderSide(color: WayvColors.cyan, width: WayvStroke.bold)),
+      errorBorder: inputBorder.copyWith(borderSide: const BorderSide(color: WayvColors.danger, width: WayvStroke.regular)),
       focusedErrorBorder: inputBorder.copyWith(
-          borderSide: const BorderSide(color: WayvColors.danger, width: 1.5)),
+          borderSide: const BorderSide(color: WayvColors.danger, width: WayvStroke.bold)),
     ),
     bottomSheetTheme: const BottomSheetThemeData(
       backgroundColor: WayvColors.surface,
       modalBackgroundColor: WayvColors.surface,
       showDragHandle: true,
-      dragHandleColor: WayvColors.borderStrong,
+      dragHandleColor: WayvColors.ink,
       shape: RoundedRectangleBorder(
+        side: BorderSide(color: WayvColors.ink, width: WayvStroke.regular),
         borderRadius: BorderRadius.vertical(top: Radius.circular(WayvRadius.xl)),
       ),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: WayvColors.surface,
-      shape: const RoundedRectangleBorder(borderRadius: WayvRadius.lgAll),
+      shape: const RoundedRectangleBorder(
+          side: BorderSide(color: WayvColors.ink, width: WayvStroke.regular),
+          borderRadius: WayvRadius.lgAll),
       titleTextStyle: WayvText.heading,
       contentTextStyle: WayvText.secondary,
     ),
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: WayvColors.cardRaised,
-      contentTextStyle: WayvText.body,
+      backgroundColor: WayvColors.lime,
+      contentTextStyle: WayvText.bodyStrong,
       behavior: SnackBarBehavior.floating,
-      shape: const RoundedRectangleBorder(borderRadius: WayvRadius.mdAll),
+      shape: const RoundedRectangleBorder(
+          side: BorderSide(color: WayvColors.ink, width: WayvStroke.regular),
+          borderRadius: WayvRadius.mdAll),
     ),
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith((s) =>
-          s.contains(WidgetState.selected) ? WayvColors.onAccent : WayvColors.textSecondary),
+          s.contains(WidgetState.selected) ? WayvColors.card : WayvColors.textMuted),
       trackColor: WidgetStateProperty.resolveWith((s) =>
           s.contains(WidgetState.selected) ? WayvColors.cyan : WayvColors.card),
-      trackOutlineColor: WidgetStateProperty.all(WayvColors.border),
+      trackOutlineColor: WidgetStateProperty.all(WayvColors.ink),
     ),
     progressIndicatorTheme: const ProgressIndicatorThemeData(
       color: WayvColors.cyan,
-      linearTrackColor: WayvColors.card,
+      linearTrackColor: WayvColors.surface,
       circularTrackColor: Colors.transparent,
     ),
     pageTransitionsTheme: const PageTransitionsTheme(builders: {
-      TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+      TargetPlatform.android: ComicPageTransitionsBuilder(),
+      TargetPlatform.iOS: ComicPageTransitionsBuilder(),
+      TargetPlatform.macOS: ComicPageTransitionsBuilder(),
+      TargetPlatform.linux: ComicPageTransitionsBuilder(),
     }),
   );
 }

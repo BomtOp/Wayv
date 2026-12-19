@@ -1,0 +1,7 @@
+class: MatchSearchDto
+fields:
+  candidatesScanned: int
+  searchMs: int
+  sourceLabel: String
+  feasible: List<MatchItemDto>
+  rejected: List<MatchItemDto>

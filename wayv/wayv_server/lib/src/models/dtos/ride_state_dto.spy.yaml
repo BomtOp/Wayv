@@ -1,0 +1,5 @@
+class: RideStateDto
+fields:
+  group: RideGroupRecord
+  driver: CommuterProfile
+  members: List<RideMemberRecord>

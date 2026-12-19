@@ -1,0 +1,28 @@
+class: RideGroupRecord
+table: ride_group_record
+fields:
+  offerKey: String
+  driverUserKey: String
+  stage: String, default='confirmed'
+  rideCode: String, default='4821'
+  departureAt: DateTime
+  originLat: double
+  originLng: double
+  destLat: double
+  destLng: double
+  tolls: double, default=0.0
+  parking: double, default=30.0
+  totalKm: double, default=0.0
+  litres: double, default=0.0
+  fuelRupees: int, default=0
+  totalRupees: int, default=0
+  driverShareRupees: int, default=0
+  standbyCount: int, default=0
+  recurringDaysCsv: String, default=''
+  confirmDeadlineAt: DateTime?
+  createdAt: DateTime, default=now
+indexes:
+  ride_group_driver_idx:
+    fields: driverUserKey
+  ride_group_stage_idx:
+    fields: stage

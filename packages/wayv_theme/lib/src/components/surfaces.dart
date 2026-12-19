@@ -1,19 +1,21 @@
-import 'dart:ui' show ImageFilter;
-
 import 'package:flutter/widgets.dart';
 
 import '../tokens.dart';
 import '../typography.dart';
 
-/// Standard content surface. Tappable cards press down slightly.
+/// Comic panel: white, ink outline, hard offset shadow. Tappable panels
+/// press into their shadow.
 class WayvCard extends StatefulWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
   final VoidCallback? onTap;
 
-  /// Cyan outline for the selected or recommended item.
+  /// Pop-colour shadow and tint for the selected or recommended item.
   final bool highlighted;
   final bool raised;
+
+  /// Fill override, e.g. a yellow hero panel.
+  final Color? color;
 
   const WayvCard({
     super.key,
@@ -22,6 +24,7 @@ class WayvCard extends StatefulWidget {
     this.onTap,
     this.highlighted = false,
     this.raised = false,
+    this.color,
   });
 
   @override
@@ -37,24 +40,28 @@ class _WayvCardState extends State<WayvCard> {
 
   @override
   Widget build(BuildContext context) {
+    final depth = widget.raised || widget.highlighted ? 5.0 : 4.0;
+    final d = _pressed ? 1.0 : depth;
     final card = AnimatedContainer(
       duration: WayvMotion.of(context, WayvMotion.fast),
       curve: WayvMotion.standard,
       padding: widget.padding,
+      transform: Matrix4.translationValues(depth - d, depth - d, 0),
       decoration: BoxDecoration(
-        color: _pressed
-            ? WayvColors.cardRaised
-            : (widget.raised ? WayvColors.cardRaised : WayvColors.card),
+        color: widget.color ?? (widget.highlighted ? WayvColors.cyanSoft : WayvColors.card),
         borderRadius: WayvRadius.lgAll,
-        border: Border.all(
-          color: widget.highlighted ? WayvColors.cyan.withValues(alpha: 0.55) : WayvColors.border,
-          width: widget.highlighted ? 1.2 : 1,
-        ),
-        boxShadow: widget.raised ? WayvShadows.card : null,
+        border: Border.all(color: WayvColors.ink, width: WayvStroke.regular),
+        boxShadow: [
+          BoxShadow(
+            color: widget.highlighted ? WayvColors.cyan : WayvColors.ink,
+            offset: Offset(d, d),
+          ),
+        ],
       ),
       child: widget.child,
     );
-    if (widget.onTap == null) return card;
+    final framed = Padding(padding: EdgeInsets.only(right: depth, bottom: depth), child: card);
+    if (widget.onTap == null) return framed;
     return Semantics(
       button: true,
       child: GestureDetector(
@@ -63,55 +70,47 @@ class _WayvCardState extends State<WayvCard> {
         onTapUp: (_) => _set(false),
         onTapCancel: () => _set(false),
         onTap: widget.onTap,
-        child: AnimatedScale(
-          scale: _pressed ? 0.985 : 1,
-          duration: WayvMotion.of(context, WayvMotion.fast),
-          curve: WayvMotion.standard,
-          child: card,
-        ),
+        child: framed,
       ),
     );
   }
 }
 
-/// Frosted panel for content floating over a map or imagery. Use at most
-/// one or two per screen; the brief asks for subtle glass, not glass
-/// everywhere.
+/// Panel that floats over a map or scene: a speech-bubble style box.
+/// No blur, so it costs nothing on mid-range phones.
 class GlassPanel extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
   final BorderRadius borderRadius;
+  final Color color;
 
   const GlassPanel({
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(WayvSpace.md),
     this.borderRadius = WayvRadius.lgAll,
+    this.color = WayvColors.card,
   });
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: borderRadius,
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-        child: Container(
-          padding: padding,
-          decoration: BoxDecoration(
-            color: WayvColors.surface.withValues(alpha: 0.72),
-            borderRadius: borderRadius,
-            border: Border.all(color: const Color(0x14FFFFFF)),
-          ),
-          child: child,
-        ),
+    return Container(
+      padding: padding,
+      margin: const EdgeInsets.only(right: 4, bottom: 4),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: borderRadius,
+        border: Border.all(color: WayvColors.ink, width: WayvStroke.regular),
+        boxShadow: WayvShadows.card,
       ),
+      child: child,
     );
   }
 }
 
 enum PillTone { neutral, cyan, lime, warning, danger }
 
-/// Small status label: "Recurring", "Simulated", "Verified".
+/// Small status sticker: "Recurring", "Simulated", "Verified".
 class WayvPill extends StatelessWidget {
   final String label;
   final IconData? icon;
@@ -121,22 +120,34 @@ class WayvPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (bg, fg) = switch (tone) {
-      PillTone.neutral => (WayvColors.cardRaised, WayvColors.textSecondary),
-      PillTone.cyan => (WayvColors.cyanSoft, WayvColors.cyan),
-      PillTone.lime => (WayvColors.limeSoft, WayvColors.lime),
-      PillTone.warning => (const Color(0x1FF2C46D), WayvColors.warning),
-      PillTone.danger => (const Color(0x1FF2777A), WayvColors.danger),
+    final bg = switch (tone) {
+      PillTone.neutral => WayvColors.card,
+      PillTone.cyan => WayvColors.cyanSoft,
+      PillTone.lime => WayvColors.lime,
+      PillTone.warning => WayvColors.warningSoft,
+      PillTone.danger => WayvColors.dangerSoft,
     };
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(color: bg, borderRadius: WayvRadius.pillAll),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: WayvRadius.pillAll,
+        border: Border.all(color: WayvColors.ink, width: WayvStroke.thin),
+        boxShadow: WayvShadows.small,
+      ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (icon != null) ...[
-          Icon(icon, size: 13, color: fg),
+          Icon(icon, size: 13, color: WayvColors.ink),
           const SizedBox(width: WayvSpace.xxs),
         ],
-        Text(label, style: WayvText.caption.copyWith(color: fg)),
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: WayvText.caption.copyWith(color: WayvColors.ink),
+          ),
+        ),
       ]),
     );
   }
@@ -187,7 +198,7 @@ class MetricRow extends StatelessWidget {
   }
 }
 
-/// Upper-case label above a group, with an optional action on the right.
+/// Comic caption box above a group, with an optional action on the right.
 class SectionHeader extends StatelessWidget {
   final String title;
   final String? actionLabel;
@@ -200,13 +211,30 @@ class SectionHeader extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: WayvSpace.xl, bottom: WayvSpace.sm),
       child: Row(children: [
-        Expanded(child: Text(title.toUpperCase(), style: WayvText.overline)),
+        Transform.rotate(
+          angle: -0.02,
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(8, 3, 8, 2),
+            decoration: BoxDecoration(
+              color: WayvColors.lime,
+              border: Border.all(color: WayvColors.ink, width: WayvStroke.thin),
+              boxShadow: WayvShadows.small,
+            ),
+            child: Text(title.toUpperCase(), style: WayvText.overline),
+          ),
+        ),
+        const Spacer(),
         if (actionLabel != null && onAction != null)
           GestureDetector(
             onTap: onAction,
             child: Padding(
               padding: const EdgeInsets.all(WayvSpace.xxs),
-              child: Text(actionLabel!, style: WayvText.caption.copyWith(color: WayvColors.cyan)),
+              child: Text(actionLabel!,
+                  style: WayvText.caption.copyWith(
+                      color: WayvColors.ink,
+                      decoration: TextDecoration.underline,
+                      decorationColor: WayvColors.cyan,
+                      decorationThickness: 2.5)),
             ),
           ),
       ]),

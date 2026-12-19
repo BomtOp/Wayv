@@ -1,0 +1,7 @@
+class: LeaderboardEntryDto
+fields:
+  userKey: String
+  name: String
+  initials: String
+  points: int
+  isMe: bool

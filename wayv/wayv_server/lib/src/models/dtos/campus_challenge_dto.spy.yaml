@@ -1,0 +1,6 @@
+class: CampusChallengeDto
+fields:
+  communityName: String
+  ridesCompleted: int
+  goal: int
+  co2Kg: double

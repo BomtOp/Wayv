@@ -1,0 +1,5 @@
+class: WalletDto
+fields:
+  savedRupees: int
+  sharedKm: double
+  payments: List<PaymentRecord>

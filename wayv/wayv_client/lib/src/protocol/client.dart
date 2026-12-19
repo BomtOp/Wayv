@@ -17,7 +17,34 @@ import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
     as _iaic;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
+import 'package:wayv_client/src/protocol/app_notification_record.dart'
+    as _is5m46wl;
+import 'package:wayv_client/src/protocol/community_announcement.dart'
+    as _iypljc5d;
+import 'package:wayv_client/src/protocol/commute_preference.dart' as _im65s7wk;
+import 'package:wayv_client/src/protocol/commuter_profile.dart' as _ic84x7nt;
+import 'package:wayv_client/src/protocol/driver_offer_record.dart' as _i8nmolq0;
+import 'package:wayv_client/src/protocol/dtos/backup_outcome_dto.dart'
+    as _i3fo78q1;
+import 'package:wayv_client/src/protocol/dtos/campus_challenge_dto.dart'
+    as _idliv6p1;
+import 'package:wayv_client/src/protocol/dtos/community_dashboard_dto.dart'
+    as _ij6lzz6k;
+import 'package:wayv_client/src/protocol/dtos/match_search_dto.dart'
+    as _iuwib7vn;
+import 'package:wayv_client/src/protocol/dtos/partner_recommendation_dto.dart'
+    as _ih3hei98;
+import 'package:wayv_client/src/protocol/dtos/rewards_dto.dart' as _iq6jto41;
+import 'package:wayv_client/src/protocol/dtos/ride_state_dto.dart' as _is3a799z;
+import 'package:wayv_client/src/protocol/dtos/wallet_dto.dart' as _iqi530gx;
 import 'package:wayv_client/src/protocol/greetings/greeting.dart' as _i1rg0hl9;
+import 'package:wayv_client/src/protocol/payment_record.dart' as _i31a2t2b;
+import 'package:wayv_client/src/protocol/referral_record.dart' as _irwc55ib;
+import 'package:wayv_client/src/protocol/reliability_event_record.dart'
+    as _isbjl6ps;
+import 'package:wayv_client/src/protocol/reward_redemption_record.dart'
+    as _ijrq274t;
+import 'package:wayv_client/src/protocol/ride_chat_message.dart' as _i77emgkc;
 import 'protocol.dart' as _il2as5qe;
 
 /// By extending [EmailOtpIdpBaseEndpoint], the email identity provider
@@ -351,6 +378,477 @@ class EndpointJwtRefresh extends _iacc.EndpointRefreshJwtTokens {
       );
 }
 
+/// Bootstraps the seeded demo world, profile hydration, and institutional
+/// community verification (PS-4).
+/// {@category Endpoint}
+class EndpointBootstrap extends _isc.EndpointRef {
+  EndpointBootstrap(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'bootstrap';
+
+  _ida.Future<_ic84x7nt.CommuterProfile> seedAndGetProfile(String userKey) =>
+      caller.callServerEndpoint<_ic84x7nt.CommuterProfile>(
+        'bootstrap',
+        'seedAndGetProfile',
+        {'userKey': userKey},
+      );
+
+  _ida.Future<List<_ic84x7nt.CommuterProfile>> listDemoPersonas() =>
+      caller.callServerEndpoint<List<_ic84x7nt.CommuterProfile>>(
+        'bootstrap',
+        'listDemoPersonas',
+        {},
+      );
+
+  _ida.Future<_ic84x7nt.CommuterProfile> verifyCommunity(
+    String userKey,
+    String email,
+  ) => caller.callServerEndpoint<_ic84x7nt.CommuterProfile>(
+    'bootstrap',
+    'verifyCommunity',
+    {
+      'userKey': userKey,
+      'email': email,
+    },
+  );
+
+  _ida.Future<List<_is5m46wl.AppNotificationRecord>> listNotifications(
+    String userKey,
+  ) => caller.callServerEndpoint<List<_is5m46wl.AppNotificationRecord>>(
+    'bootstrap',
+    'listNotifications',
+    {'userKey': userKey},
+  );
+
+  _ida.Future<void> markAllNotificationsRead(String userKey) =>
+      caller.callServerEndpoint<void>(
+        'bootstrap',
+        'markAllNotificationsRead',
+        {'userKey': userKey},
+      );
+}
+
+/// Verified communities, announcements, ambassadors, demand density, and
+/// referral tracking (PS-4).
+/// {@category Endpoint}
+class EndpointCommunity extends _isc.EndpointRef {
+  EndpointCommunity(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'community';
+
+  _ida.Future<_ij6lzz6k.CommunityDashboardDto> getDashboard(String userKey) =>
+      caller.callServerEndpoint<_ij6lzz6k.CommunityDashboardDto>(
+        'community',
+        'getDashboard',
+        {'userKey': userKey},
+      );
+
+  /// Applies a friend's referral code; reward points are unlocked only after
+  /// the referred user completes their first shared ride (PS-4 & PS-5).
+  _ida.Future<_irwc55ib.ReferralRecord> applyReferralCode(
+    String refereeUserKey,
+    String code,
+  ) => caller.callServerEndpoint<_irwc55ib.ReferralRecord>(
+    'community',
+    'applyReferralCode',
+    {
+      'refereeUserKey': refereeUserKey,
+      'code': code,
+    },
+  );
+
+  /// Posts a new community announcement (Campus Ambassadors, PS-4).
+  _ida.Future<_iypljc5d.CommunityAnnouncement> postAnnouncement(
+    String userKey, {
+    required String title,
+    required String body,
+  }) => caller.callServerEndpoint<_iypljc5d.CommunityAnnouncement>(
+    'community',
+    'postAnnouncement',
+    {
+      'userKey': userKey,
+      'title': title,
+      'body': body,
+    },
+  );
+}
+
+/// Manages saved commuter preferences and driver offers (PS-1).
+/// {@category Endpoint}
+class EndpointCommute extends _isc.EndpointRef {
+  EndpointCommute(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'commute';
+
+  _ida.Future<_im65s7wk.CommutePreference> getCommute(String userKey) =>
+      caller.callServerEndpoint<_im65s7wk.CommutePreference>(
+        'commute',
+        'getCommute',
+        {'userKey': userKey},
+      );
+
+  _ida.Future<_im65s7wk.CommutePreference> saveCommute(
+    _im65s7wk.CommutePreference preference,
+  ) => caller.callServerEndpoint<_im65s7wk.CommutePreference>(
+    'commute',
+    'saveCommute',
+    {'preference': preference},
+  );
+
+  _ida.Future<List<_i8nmolq0.DriverOfferRecord>> listActiveOffers() =>
+      caller.callServerEndpoint<List<_i8nmolq0.DriverOfferRecord>>(
+        'commute',
+        'listActiveOffers',
+        {},
+      );
+
+  /// Publishes or updates a driver's ride offer (PS-1).
+  _ida.Future<_i8nmolq0.DriverOfferRecord> publishOffer(
+    String driverUserKey, {
+    required String originPlaceId,
+    required String destPlaceId,
+    required DateTime departureAt,
+    required int seats,
+    required String vehicle,
+    required int maxDetourMin,
+    required bool womenOnly,
+    required String recurringDaysCsv,
+  }) => caller.callServerEndpoint<_i8nmolq0.DriverOfferRecord>(
+    'commute',
+    'publishOffer',
+    {
+      'driverUserKey': driverUserKey,
+      'originPlaceId': originPlaceId,
+      'destPlaceId': destPlaceId,
+      'departureAt': departureAt,
+      'seats': seats,
+      'vehicle': vehicle,
+      'maxDetourMin': maxDetourMin,
+      'womenOnly': womenOnly,
+      'recurringDaysCsv': recurringDaysCsv,
+    },
+  );
+}
+
+/// Server-side ride matching & personalised partner recommendations (PS-1, PS-4, PS-5).
+/// {@category Endpoint}
+class EndpointMatching extends _isc.EndpointRef {
+  EndpointMatching(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'matching';
+
+  _ida.Future<_iuwib7vn.MatchSearchDto> findMatches(String userKey) =>
+      caller.callServerEndpoint<_iuwib7vn.MatchSearchDto>(
+        'matching',
+        'findMatches',
+        {'userKey': userKey},
+      );
+
+  /// Computes personalised partner recommendations from past completed rides
+  /// and recurring commute overlap (PS-1 & PS-5).
+  _ida.Future<List<_ih3hei98.PartnerRecommendationDto>> getRecommendations(
+    String userKey,
+  ) => caller.callServerEndpoint<List<_ih3hei98.PartnerRecommendationDto>>(
+    'matching',
+    'getRecommendations',
+    {'userKey': userKey},
+  );
+}
+
+/// Gamification, streaks, reliability history, leaderboards & redemptions (PS-3, PS-5).
+/// {@category Endpoint}
+class EndpointRewards extends _isc.EndpointRef {
+  EndpointRewards(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'rewards';
+
+  _ida.Future<_iq6jto41.RewardsDto> getRewards(String userKey) =>
+      caller.callServerEndpoint<_iq6jto41.RewardsDto>(
+        'rewards',
+        'getRewards',
+        {'userKey': userKey},
+      );
+
+  _ida.Future<List<_isbjl6ps.ReliabilityEventRecord>> getReliabilityHistory(
+    String userKey,
+  ) => caller.callServerEndpoint<List<_isbjl6ps.ReliabilityEventRecord>>(
+    'rewards',
+    'getReliabilityHistory',
+    {'userKey': userKey},
+  );
+
+  _ida.Future<_ijrq274t.RewardRedemptionRecord> redeemReward(
+    String userKey, {
+    required String rewardTitle,
+    required int cost,
+  }) => caller.callServerEndpoint<_ijrq274t.RewardRedemptionRecord>(
+    'rewards',
+    'redeemReward',
+    {
+      'userKey': userKey,
+      'rewardTitle': rewardTitle,
+      'cost': cost,
+    },
+  );
+
+  /// Live inter-campus challenge standings aggregated from PostgreSQL (PS-4 & PS-5).
+  _ida.Future<List<_idliv6p1.CampusChallengeDto>> getInterCampusChallenges() =>
+      caller.callServerEndpoint<List<_idliv6p1.CampusChallengeDto>>(
+        'rewards',
+        'getInterCampusChallenges',
+        {},
+      );
+}
+
+/// Ride lifecycle, live updates, cost-share recalculation, no-show reporting,
+/// in-ride group chat, and automated backup matching (PS-1, PS-2, PS-3, PS-5).
+/// {@category Endpoint}
+class EndpointRide extends _isc.EndpointRef {
+  EndpointRide(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'ride';
+
+  _ida.Future<_is3a799z.RideStateDto?> getActiveRide(String userKey) =>
+      caller.callServerEndpoint<_is3a799z.RideStateDto?>(
+        'ride',
+        'getActiveRide',
+        {'userKey': userKey},
+      );
+
+  /// Real-time Serverpod stream pushing every ride update to all participants.
+  _ida.Stream<_is3a799z.RideStateDto> watchRide(int rideGroupId) =>
+      caller.callStreamingServerEndpoint<
+        _ida.Stream<_is3a799z.RideStateDto>,
+        _is3a799z.RideStateDto
+      >(
+        'ride',
+        'watchRide',
+        {'rideGroupId': rideGroupId},
+        {},
+      );
+
+  /// Lists persisted in-ride chat messages for [rideGroupId].
+  _ida.Future<List<_i77emgkc.RideChatMessage>> listRideMessages(
+    int rideGroupId,
+  ) => caller.callServerEndpoint<List<_i77emgkc.RideChatMessage>>(
+    'ride',
+    'listRideMessages',
+    {'rideGroupId': rideGroupId},
+  );
+
+  /// Sends a real-time chat message to everyone in [rideGroupId].
+  _ida.Future<_i77emgkc.RideChatMessage> sendRideMessage(
+    int rideGroupId,
+    String senderUserKey,
+    String text,
+  ) => caller.callServerEndpoint<_i77emgkc.RideChatMessage>(
+    'ride',
+    'sendRideMessage',
+    {
+      'rideGroupId': rideGroupId,
+      'senderUserKey': senderUserKey,
+      'text': text,
+    },
+  );
+
+  /// Real-time Serverpod stream for in-ride group chat messages.
+  _ida.Stream<_i77emgkc.RideChatMessage> watchRideChat(int rideGroupId) =>
+      caller.callStreamingServerEndpoint<
+        _ida.Stream<_i77emgkc.RideChatMessage>,
+        _i77emgkc.RideChatMessage
+      >(
+        'ride',
+        'watchRideChat',
+        {'rideGroupId': rideGroupId},
+        {},
+      );
+
+  /// Triggers the pre-ride T-30 commitment check immediately (or via FutureCall).
+  _ida.Future<int> triggerPreRideReminder(int rideGroupId) =>
+      caller.callServerEndpoint<int>(
+        'ride',
+        'triggerPreRideReminder',
+        {'rideGroupId': rideGroupId},
+      );
+
+  /// Rider confirms a driver match; server forms the full carpool group and
+  /// computes exact cost-share fares.
+  _ida.Future<_is3a799z.RideStateDto> confirmRide(
+    String userKey,
+    String offerKey,
+  ) => caller.callServerEndpoint<_is3a799z.RideStateDto>(
+    'ride',
+    'confirmRide',
+    {
+      'userKey': userKey,
+      'offerKey': offerKey,
+    },
+  );
+
+  /// Driver forms a ride group automatically from matching riders.
+  _ida.Future<_is3a799z.RideStateDto> formDriverGroup(String driverUserKey) =>
+      caller.callServerEndpoint<_is3a799z.RideStateDto>(
+        'ride',
+        'formDriverGroup',
+        {'driverUserKey': driverUserKey},
+      );
+
+  /// Updates tolls and parking on an active ride and recomputes every share (PS-2).
+  _ida.Future<_is3a799z.RideStateDto> updateTripCosts(
+    int rideGroupId, {
+    required double tolls,
+    required double parking,
+  }) => caller.callServerEndpoint<_is3a799z.RideStateDto>(
+    'ride',
+    'updateTripCosts',
+    {
+      'rideGroupId': rideGroupId,
+      'tolls': tolls,
+      'parking': parking,
+    },
+  );
+
+  /// Pre-ride confirmation by a participant (PS-3).
+  _ida.Future<_is3a799z.RideStateDto> commitAttendance(
+    int rideGroupId,
+    String userKey,
+  ) => caller.callServerEndpoint<_is3a799z.RideStateDto>(
+    'ride',
+    'commitAttendance',
+    {
+      'rideGroupId': rideGroupId,
+      'userKey': userKey,
+    },
+  );
+
+  /// Advances ride stage; on completion, updates streaks, points, CO2,
+  /// savings, weekly challenges, reliability, payments, and referral rewards.
+  _ida.Future<_is3a799z.RideStateDto> advanceStage(int rideGroupId) =>
+      caller.callServerEndpoint<_is3a799z.RideStateDto>(
+        'ride',
+        'advanceStage',
+        {'rideGroupId': rideGroupId},
+      );
+
+  /// Marks a participant as no-show and records the reliability penalty (PS-3).
+  _ida.Future<_is3a799z.RideStateDto> reportNoShow(
+    int rideGroupId,
+    String targetUserKey,
+  ) => caller.callServerEndpoint<_is3a799z.RideStateDto>(
+    'ride',
+    'reportNoShow',
+    {
+      'rideGroupId': rideGroupId,
+      'targetUserKey': targetUserKey,
+    },
+  );
+
+  /// Submits a 1..5 star rating for the ride and updates the driver's average (PS-3).
+  _ida.Future<void> rateRide(
+    int rideGroupId,
+    String raterUserKey,
+    int stars,
+  ) => caller.callServerEndpoint<void>(
+    'ride',
+    'rateRide',
+    {
+      'rideGroupId': rideGroupId,
+      'raterUserKey': raterUserKey,
+      'stars': stars,
+    },
+  );
+
+  /// Co-rider drops out: removes rider, fills seat from standby, updates fares (PS-1, PS-3).
+  _ida.Future<_i3fo78q1.BackupOutcomeDto> cancelRider(
+    int rideGroupId,
+    String cancelledRiderKey,
+  ) => caller.callServerEndpoint<_i3fo78q1.BackupOutcomeDto>(
+    'ride',
+    'cancelRider',
+    {
+      'rideGroupId': rideGroupId,
+      'cancelledRiderKey': cancelledRiderKey,
+    },
+  );
+
+  /// Driver drops out: records late cancellation, refunds pending payments,
+  /// and automatically re-homes [riderUserKey] onto the best backup driver (PS-1, PS-2, PS-3).
+  _ida.Future<_i3fo78q1.BackupOutcomeDto> cancelDriver(
+    int rideGroupId,
+    String riderUserKey,
+  ) => caller.callServerEndpoint<_i3fo78q1.BackupOutcomeDto>(
+    'ride',
+    'cancelDriver',
+    {
+      'rideGroupId': rideGroupId,
+      'riderUserKey': riderUserKey,
+    },
+  );
+}
+
+/// Cost-share payment tracking, disputes, refunds & fare adjustments (PS-2).
+/// {@category Endpoint}
+class EndpointWallet extends _isc.EndpointRef {
+  EndpointWallet(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'wallet';
+
+  _ida.Future<_iqi530gx.WalletDto> getWallet(String userKey) =>
+      caller.callServerEndpoint<_iqi530gx.WalletDto>(
+        'wallet',
+        'getWallet',
+        {'userKey': userKey},
+      );
+
+  _ida.Future<_i31a2t2b.PaymentRecord> markPaid(int paymentId) =>
+      caller.callServerEndpoint<_i31a2t2b.PaymentRecord>(
+        'wallet',
+        'markPaid',
+        {'paymentId': paymentId},
+      );
+
+  _ida.Future<_i31a2t2b.PaymentRecord> markFailed(int paymentId) =>
+      caller.callServerEndpoint<_i31a2t2b.PaymentRecord>(
+        'wallet',
+        'markFailed',
+        {'paymentId': paymentId},
+      );
+
+  _ida.Future<_i31a2t2b.PaymentRecord> raiseDispute(
+    int paymentId,
+    String reason,
+  ) => caller.callServerEndpoint<_i31a2t2b.PaymentRecord>(
+    'wallet',
+    'raiseDispute',
+    {
+      'paymentId': paymentId,
+      'reason': reason,
+    },
+  );
+
+  /// Processes a refund or fare adjustment for a disputed or cancelled ride (PS-2).
+  _ida.Future<_i31a2t2b.PaymentRecord> refundOrAdjust(
+    int paymentId, {
+    int? adjustedAmount,
+    required String note,
+  }) => caller.callServerEndpoint<_i31a2t2b.PaymentRecord>(
+    'wallet',
+    'refundOrAdjust',
+    {
+      'paymentId': paymentId,
+      'adjustedAmount': adjustedAmount,
+      'note': note,
+    },
+  );
+}
+
 /// This is an example endpoint that returns a greeting message through
 /// its [hello] method.
 /// {@category Endpoint}
@@ -411,6 +909,20 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointJwtRefresh jwtRefresh = EndpointJwtRefresh(this);
 
+  late final EndpointBootstrap bootstrap = EndpointBootstrap(this);
+
+  late final EndpointCommunity community = EndpointCommunity(this);
+
+  late final EndpointCommute commute = EndpointCommute(this);
+
+  late final EndpointMatching matching = EndpointMatching(this);
+
+  late final EndpointRewards rewards = EndpointRewards(this);
+
+  late final EndpointRide ride = EndpointRide(this);
+
+  late final EndpointWallet wallet = EndpointWallet(this);
+
   late final EndpointGreeting greeting = EndpointGreeting(this);
 
   late final Modules modules = Modules(this);
@@ -419,6 +931,13 @@ class Client extends _isc.ServerpodClientShared {
   Map<String, _isc.EndpointRef> get endpointRefLookup => {
     'emailIdp': emailIdp,
     'jwtRefresh': jwtRefresh,
+    'bootstrap': bootstrap,
+    'community': community,
+    'commute': commute,
+    'matching': matching,
+    'rewards': rewards,
+    'ride': ride,
+    'wallet': wallet,
     'greeting': greeting,
   };
 

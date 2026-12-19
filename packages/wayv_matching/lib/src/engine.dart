@@ -27,6 +27,7 @@ class ScoringWeights {
   final double walk;
   final double reliability;
   final double overlap;
+  final double community;
 
   const ScoringWeights({
     this.detour = 0.30,
@@ -34,6 +35,7 @@ class ScoringWeights {
     this.walk = 0.15,
     this.reliability = 0.20,
     this.overlap = 0.10,
+    this.community = 0.10,
   });
 
   double get total => detour + time + walk + reliability + overlap;
@@ -74,6 +76,9 @@ class RidePlan {
   final List<double> stopDistancesMeters;
   final List<GeoPoint> baseGeometry;
 
+  /// Full road polyline across all legs (origin -> stops -> destination).
+  final List<GeoPoint> routeGeometry;
+
   const RidePlan({
     required this.offer,
     required this.stops,
@@ -85,6 +90,7 @@ class RidePlan {
     required this.stopEtas,
     required this.stopDistancesMeters,
     required this.baseGeometry,
+    this.routeGeometry = const [],
   });
 
   int get seatsLeft => offer.seats - riders.length;
@@ -120,7 +126,9 @@ class RidePlan {
   }
 
   List<GeoPoint> get waypoints =>
-      [offer.origin, ...stops.map((s) => s.point), offer.destination];
+      routeGeometry.length >= 2
+          ? routeGeometry
+          : [offer.origin, ...stops.map((s) => s.point), offer.destination];
 }
 
 /// The outcome of trying to put one rider on one driver's trip.
@@ -155,6 +163,9 @@ class MatchResult {
   /// Days both commute on, for recurring matches.
   final Set<int> commonDays;
 
+  /// True when both driver and rider belong to the same verified community.
+  final bool communityMatch;
+
   const MatchResult({
     required this.offer,
     required this.rider,
@@ -171,6 +182,7 @@ class MatchResult {
     this.reliabilityScore = 0,
     this.score = 0,
     this.commonDays = const {},
+    this.communityMatch = false,
   });
 
   bool get feasible => rejections.isEmpty;
@@ -186,11 +198,15 @@ class MatchResult {
     final early = eta.difference(rider.pickupWindow.earliest).inMinutes;
     return [
       '${(routeOverlap * 100).round()}% of your trip is on the driver\'s route',
-      '+${mins.toStringAsFixed(1)} min detour for the driver (${km.toStringAsFixed(1)} km)',
+      if (mins < 0.05 && km < 0.05)
+        'No detour for the driver: you are already on their route'
+      else
+        '+${mins.toStringAsFixed(1)} min detour for the driver (${km.toStringAsFixed(1)} km)',
       'Pickup ${_hhmm(eta)}, $early min into your window',
       if (walkMeters > 0) 'Walk ${walkMeters.round()} m to the meeting point'
       else 'Door-to-door pickup',
       'Driver reliability ${(offer.reliability * 100).round()}%',
+      if (communityMatch) 'Same verified community',
       if (isRecurring) 'Recurring on ${commonDays.length} day(s) a week',
     ];
   }
@@ -243,6 +259,7 @@ class MatchingEngine {
       stopEtas: const [],
       stopDistancesMeters: const [],
       baseGeometry: base.geometry,
+      routeGeometry: base.geometry,
     );
   }
 
@@ -256,10 +273,16 @@ class MatchingEngine {
     var d = 0.0;
     final etas = <DateTime>[];
     final dists = <double>[];
+    final geom = <GeoPoint>[];
     for (var i = 1; i < points.length; i++) {
       final leg = await _leg(points[i - 1], points[i]);
       t += leg.durationSeconds;
       d += leg.distanceMeters;
+      if (geom.isEmpty) {
+        geom.addAll(leg.geometry);
+      } else {
+        geom.addAll(leg.geometry.skip(1));
+      }
       if (i < points.length - 1) {
         etas.add(from.offer.departure.add(Duration(seconds: t.round())));
         dists.add(d);
@@ -276,6 +299,7 @@ class MatchingEngine {
       stopEtas: List.unmodifiable(etas),
       stopDistancesMeters: List.unmodifiable(dists),
       baseGeometry: from.baseGeometry,
+      routeGeometry: List.unmodifiable(geom),
     );
   }
 
@@ -398,13 +422,21 @@ class MatchingEngine {
         : (1 - walk / (2 * rider.maxWalkMeters)).clamp(0.0, 1.0);
     final reliabilityScore = offer.reliability.clamp(0.0, 1.0);
 
+    final communityMatch = offer.communityId != null &&
+        rider.communityId != null &&
+        offer.communityId == rider.communityId;
+    final useCommunityWeight = rider.communityId != null && weights.community > 0;
+    final communityScore = communityMatch ? 1.0 : 0.0;
+
     final w = weights;
+    final denom = w.total + (useCommunityWeight ? w.community : 0.0);
     final score = (w.detour * detourScore +
             w.time * timeScore +
             w.walk * walkScore +
             w.reliability * reliabilityScore +
-            w.overlap * overlap) /
-        w.total;
+            w.overlap * overlap +
+            (useCommunityWeight ? w.community * communityScore : 0.0)) /
+        denom;
 
     return MatchResult(
       offer: offer,
@@ -422,6 +454,7 @@ class MatchingEngine {
       reliabilityScore: reliabilityScore,
       score: score,
       commonDays: offer.recurringDays.intersection(rider.recurringDays),
+      communityMatch: communityMatch,
     );
   }
 
@@ -502,6 +535,7 @@ class MatchingEngine {
       womenOnly: o.womenOnly,
       recurringDays: o.recurringDays,
       kmPerLitre: o.kmPerLitre,
+      communityId: o.communityId,
     );
     return RidePlan(
       offer: bigger,
@@ -514,6 +548,7 @@ class MatchingEngine {
       stopEtas: plan.stopEtas,
       stopDistancesMeters: plan.stopDistancesMeters,
       baseGeometry: plan.baseGeometry,
+      routeGeometry: plan.routeGeometry,
     );
   }
 
@@ -568,6 +603,56 @@ class MatchingEngine {
       }
     }
     return DriverCancellationResult(moved, stranded, plans);
+  }
+
+  /// Ranks personalised commute partners from past completed rides,
+  /// weighting frequency, reliability, route overlap, and community affinity.
+  List<PartnerRecommendation> recommendPartners(
+    List<CommuteHistoryEntry> history, {
+    Set<int> preferredDays = const {},
+    int limit = 5,
+  }) {
+    if (history.isEmpty) return const [];
+    final byPartner = <String, List<CommuteHistoryEntry>>{};
+    for (final h in history) {
+      byPartner.putIfAbsent(h.partnerUserId, () => []).add(h);
+    }
+    final recs = <PartnerRecommendation>[];
+    for (final entries in byPartner.values) {
+      entries.sort((a, b) => b.completedAt.compareTo(a.completedAt));
+      final latest = entries.first;
+      final count = entries.length;
+      final freqScore = (count / 6.0).clamp(0.0, 1.0);
+      final avgOverlap =
+          entries.fold(0.0, (a, e) => a + e.routeOverlap) / count;
+      final rel = latest.partnerReliability.clamp(0.0, 1.0);
+      final days = entries.map((e) => e.weekday).toSet();
+      final dayFit = preferredDays.isEmpty
+          ? 1.0
+          : (days.intersection(preferredDays).length / preferredDays.length)
+              .clamp(0.0, 1.0);
+      final commBonus = latest.sameCommunity ? 0.1 : 0.0;
+      final score = (0.35 * freqScore +
+              0.30 * rel +
+              0.20 * avgOverlap +
+              0.15 * dayFit +
+              commBonus)
+          .clamp(0.0, 1.0);
+      final reasonParts = <String>[
+        '$count shared ${count == 1 ? 'ride' : 'rides'}',
+        '${(rel * 100).round()}% reliable',
+        if (latest.sameCommunity) 'same campus',
+      ];
+      recs.add(PartnerRecommendation(
+        partnerUserId: latest.partnerUserId,
+        partnerName: latest.partnerName,
+        sharedRides: count,
+        score: score,
+        reason: reasonParts.join(' · '),
+      ));
+    }
+    recs.sort((a, b) => b.score.compareTo(a.score));
+    return recs.take(limit).toList();
   }
 }
 

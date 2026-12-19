@@ -1,0 +1,23 @@
+class: RideMemberRecord
+table: ride_member_record
+fields:
+  rideGroupId: int
+  riderUserKey: String
+  riderName: String
+  pickupLat: double
+  pickupLng: double
+  dropLat: double
+  dropLng: double
+  pickupEta: DateTime
+  inCarKm: double, default=0.0
+  sharedRupees: int, default=0
+  detourRupees: int, default=0
+  totalRupees: int, default=0
+  committed: bool, default=false
+  noShow: bool, default=false
+  ratingGiven: int?
+indexes:
+  ride_member_group_idx:
+    fields: rideGroupId
+  ride_member_rider_idx:
+    fields: riderUserKey

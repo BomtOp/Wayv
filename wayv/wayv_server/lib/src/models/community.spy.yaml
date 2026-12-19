@@ -1,0 +1,8 @@
+class: Community
+table: community
+fields:
+  slug: String, unique
+  name: String
+  allowedDomainsCsv: String
+  monthlyRideGoal: int, default=2000
+  createdAt: DateTime, default=now

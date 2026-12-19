@@ -1,0 +1,27 @@
+class: MatchItemDto
+fields:
+  offerKey: String
+  driverUserKey: String
+  driverName: String
+  vehicle: String
+  plate: String?
+  ratingTenths: int
+  driverReliability: double
+  feasible: bool
+  rejections: List<String>
+  score: double
+  detourScore: double
+  timeScore: double
+  walkScore: double
+  reliabilityScore: double
+  routeOverlap: double
+  addedDetourSec: int
+  addedDistanceMeters: double
+  walkMeters: double
+  pickupEta: DateTime?
+  arrivalEta: DateTime?
+  estimatedFareRupees: int
+  communityMatch: bool
+  isRecurring: bool
+  commonDaysCount: int
+  explanations: List<String>

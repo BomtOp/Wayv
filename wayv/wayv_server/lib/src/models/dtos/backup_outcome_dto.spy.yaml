@@ -1,0 +1,11 @@
+class: BackupOutcomeDto
+fields:
+  cancelledName: String
+  driverCancelled: bool
+  searchMs: int
+  joinedNames: List<String>
+  newRide: RideStateDto?
+  newDriverName: String?
+  newPickupEta: DateTime?
+  newMatchScore: double?
+  newAddedDetourSec: int?

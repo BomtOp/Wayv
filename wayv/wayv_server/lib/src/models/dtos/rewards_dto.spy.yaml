@@ -1,0 +1,14 @@
+class: RewardsDto
+fields:
+  points: int
+  streakDays: int
+  ridesThisWeek: int
+  sharedKm: double
+  savedRupees: int
+  co2SavedKg: double
+  reliabilityScore: double
+  referralsJoined: int
+  referralsRode: int
+  referralCode: String
+  leaderboard: List<LeaderboardEntryDto>
+  redemptions: List<RewardRedemptionRecord>

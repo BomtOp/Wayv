@@ -1,0 +1,14 @@
+class: ReferralRecord
+table: referral_record
+fields:
+  referrerUserKey: String
+  refereeUserKey: String
+  code: String
+  completedFirstRide: bool, default=false
+  pointsAwarded: int, default=0
+  createdAt: DateTime, default=now
+indexes:
+  referral_referrer_idx:
+    fields: referrerUserKey
+  referral_referee_idx:
+    fields: refereeUserKey

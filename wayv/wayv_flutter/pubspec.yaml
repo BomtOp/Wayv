@@ -36,6 +36,11 @@ dependencies:
   serverpod_auth_idp_flutter: 4.2.0
   wayv_theme:
     path: ../../packages/wayv_theme
+  wayv_matching:
+    path: ../wayv_server/packages/wayv_matching
+  url_launcher: ^6.3.1
+  http: ^1.2.0
+  geolocator: ^13.0.2
 
 dev_dependencies:
   # Used for agents to drive the app through the Dart MCP

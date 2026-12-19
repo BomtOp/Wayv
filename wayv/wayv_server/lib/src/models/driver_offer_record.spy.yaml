@@ -1,0 +1,25 @@
+class: DriverOfferRecord
+table: driver_offer_record
+fields:
+  offerKey: String, unique
+  driverUserKey: String
+  driverName: String
+  originLat: double
+  originLng: double
+  destLat: double
+  destLng: double
+  departureAt: DateTime
+  seats: int
+  vehicle: String, default='car'
+  maxDetourMin: int, default=10
+  gender: String, default='undisclosed'
+  womenOnly: bool, default=false
+  recurringDaysCsv: String, default='1,2,3,4,5'
+  kmPerLitre: double, default=16.0
+  communitySlug: String?
+  active: bool, default=true
+indexes:
+  driver_offer_driver_idx:
+    fields: driverUserKey
+  driver_offer_active_idx:
+    fields: active

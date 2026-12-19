@@ -229,4 +229,95 @@ void main() {
     }
     expect(group.plan.addedDuration, lessThanOrEqualTo(const Duration(minutes: 10)));
   });
+
+  test('same verified community ranks ahead of identical non-community driver', () async {
+    final sameCampus = DriverOffer(
+      id: 'd_comm',
+      userId: 'u_comm',
+      name: 'Campus Driver',
+      origin: origin,
+      destination: destination,
+      departure: at(8, 0),
+      seats: 2,
+      reliability: 0.9,
+      communityId: 'northfield',
+    );
+    final outside = DriverOffer(
+      id: 'd_out',
+      userId: 'u_out',
+      name: 'Outside Driver',
+      origin: origin,
+      destination: destination,
+      departure: at(8, 0),
+      seats: 2,
+      reliability: 0.9,
+      communityId: 'other_park',
+    );
+    final r = RiderRequest(
+      id: 'r_comm',
+      userId: 'u_r',
+      name: 'Rider',
+      pickup: origin,
+      drop: destination,
+      pickupWindow: TimeWindow(at(7, 55), at(8, 10)),
+      communityId: 'northfield',
+    );
+    final ranked = await engine.rankDriversForRider(r, [outside, sameCampus]);
+    expect(ranked.first.offer.id, 'd_comm');
+    expect(ranked.first.communityMatch, isTrue);
+    expect(ranked.first.explanation, contains('Same verified community'));
+    expect(ranked.first.score, greaterThan(ranked.last.score));
+  });
+
+  test('recommendPartners ranks frequent reliable co-commuters first', () {
+    final recs = engine.recommendPartners([
+      for (var i = 0; i < 4; i++)
+        CommuteHistoryEntry(
+          partnerUserId: 'u_asha',
+          partnerName: 'Asha Menon',
+          completedAt: DateTime(2026, 12, 10 + i),
+          weekday: 1 + (i % 5),
+          routeOverlap: 0.95,
+          partnerReliability: 0.96,
+          sameCommunity: true,
+        ),
+      CommuteHistoryEntry(
+        partnerUserId: 'u_other',
+        partnerName: 'Other Driver',
+        completedAt: DateTime(2026, 12, 12),
+        weekday: 2,
+        routeOverlap: 0.70,
+        partnerReliability: 0.75,
+      ),
+    ], preferredDays: {1, 2, 3, 4, 5});
+    expect(recs.first.partnerUserId, 'u_asha');
+    expect(recs.first.sharedRides, 4);
+    expect(recs.first.reason, contains('same campus'));
+  });
+
+  test('OsrmRouteProvider parses GeoJSON road geometry and falls back offline', () async {
+    final live = OsrmRouteProvider(
+      fetch: (_) async =>
+          '{"routes":[{"distance":6850.5,"duration":920.0,"geometry":{"coordinates":[[78.4398,17.4126],[78.4128,17.4286],[78.3792,17.4344]]}}]}',
+      regionLabel: 'Hyderabad',
+    );
+    final leg = await live.route([
+      const GeoPoint(17.4126, 78.4398),
+      const GeoPoint(17.4344, 78.3792),
+    ]);
+    expect(leg.distanceMeters, closeTo(6850.5, 0.1));
+    expect(leg.geometry, hasLength(3));
+    expect(live.sourceLabel, contains('OSRM · Hyderabad'));
+
+    final offline = OsrmRouteProvider(
+      fetch: (_) async => throw Exception('offline'),
+      regionLabel: 'Hyderabad',
+    );
+    final est = await offline.route([
+      const GeoPoint(17.4126, 78.4398),
+      const GeoPoint(17.4344, 78.3792),
+    ]);
+    expect(est.distanceMeters, greaterThan(5000));
+    expect(offline.sourceLabel, contains('Estimated'));
+  });
 }

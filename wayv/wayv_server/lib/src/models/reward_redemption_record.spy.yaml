@@ -1,0 +1,10 @@
+class: RewardRedemptionRecord
+table: reward_redemption_record
+fields:
+  userKey: String
+  rewardTitle: String
+  pointsSpent: int
+  createdAt: DateTime, default=now
+indexes:
+  reward_redemption_user_idx:
+    fields: userKey

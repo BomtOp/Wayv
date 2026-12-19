@@ -1,0 +1,12 @@
+class: AppNotificationRecord
+table: app_notification_record
+fields:
+  userKey: String
+  iconKey: String
+  title: String
+  body: String
+  read: bool, default=false
+  createdAt: DateTime, default=now
+indexes:
+  app_notification_user_idx:
+    fields: userKey

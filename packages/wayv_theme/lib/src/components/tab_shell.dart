@@ -108,10 +108,11 @@ class _Bar extends StatelessWidget {
               bottom: 0,
               width: w,
               child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 4),
-                decoration: const BoxDecoration(
-                  color: WayvColors.cyanSoft,
+                margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
+                decoration: BoxDecoration(
+                  color: WayvColors.lime,
                   borderRadius: WayvRadius.lgAll,
+                  border: Border.all(color: WayvColors.ink, width: WayvStroke.regular),
                 ),
               ),
             ),
@@ -127,21 +128,23 @@ class _Bar extends StatelessWidget {
                       behavior: HitTestBehavior.opaque,
                       onTap: () => onTap(i),
                       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        AnimatedSwitcher(
+                        AnimatedScale(
                           duration: duration,
+                          curve: WayvMotion.bouncy,
+                          scale: i == index ? 1.18 : 1,
                           child: Icon(
                             i == index ? tabs[i].activeIcon : tabs[i].icon,
                             key: ValueKey(i == index),
                             size: 22,
-                            color: i == index ? WayvColors.cyan : WayvColors.textSecondary,
+                            color: i == index ? WayvColors.ink : WayvColors.textSecondary,
                           ),
                         ),
                         const SizedBox(height: 3),
                         AnimatedDefaultTextStyle(
                           duration: duration,
                           style: WayvText.caption.copyWith(
-                            fontSize: 11,
-                            color: i == index ? WayvColors.cyan : WayvColors.textMuted,
+                            fontSize: 11.5,
+                            color: i == index ? WayvColors.ink : WayvColors.textMuted,
                           ),
                           child: Text(tabs[i].label, maxLines: 1, overflow: TextOverflow.fade, softWrap: false),
                         ),

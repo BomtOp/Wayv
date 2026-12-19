@@ -49,6 +49,9 @@ class DriverOffer {
   /// Vehicle fuel efficiency in km per litre, used by the fare calculator.
   final double kmPerLitre;
 
+  /// Verified college or corporate community identifier, if any.
+  final String? communityId;
+
   const DriverOffer({
     required this.id,
     required this.userId,
@@ -64,6 +67,7 @@ class DriverOffer {
     this.womenOnly = false,
     this.recurringDays = const {},
     this.kmPerLitre = 15,
+    this.communityId,
   });
 }
 
@@ -88,6 +92,9 @@ class RiderRequest {
   final bool womenOnly;
   final Set<int> recurringDays;
 
+  /// Verified college or corporate community identifier, if any.
+  final String? communityId;
+
   const RiderRequest({
     required this.id,
     required this.userId,
@@ -101,5 +108,45 @@ class RiderRequest {
     this.gender = Gender.undisclosed,
     this.womenOnly = false,
     this.recurringDays = const {},
+    this.communityId,
+  });
+}
+
+/// Summary of a past completed ride with a co-commuter, used for
+/// pattern-based personalised recommendations.
+class CommuteHistoryEntry {
+  final String partnerUserId;
+  final String partnerName;
+  final DateTime completedAt;
+  final int weekday;
+  final double routeOverlap;
+  final double partnerReliability;
+  final bool sameCommunity;
+
+  const CommuteHistoryEntry({
+    required this.partnerUserId,
+    required this.partnerName,
+    required this.completedAt,
+    required this.weekday,
+    required this.routeOverlap,
+    required this.partnerReliability,
+    this.sameCommunity = false,
+  });
+}
+
+/// A personalised partner suggestion ranked from past commute patterns.
+class PartnerRecommendation {
+  final String partnerUserId;
+  final String partnerName;
+  final int sharedRides;
+  final double score;
+  final String reason;
+
+  const PartnerRecommendation({
+    required this.partnerUserId,
+    required this.partnerName,
+    required this.sharedRides,
+    required this.score,
+    required this.reason,
   });
 }

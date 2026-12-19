@@ -1,0 +1,7 @@
+class: PartnerRecommendationDto
+fields:
+  partnerUserKey: String
+  partnerName: String
+  sharedRides: int
+  score: double
+  reason: String

@@ -1,0 +1,13 @@
+class: CommutePreference
+table: commute_preference
+fields:
+  userKey: String, unique
+  pickupPlaceId: String
+  dropPlaceId: String
+  earliestMin: int
+  latestMin: int
+  recurringDaysCsv: String, default='1,2,3,4,5'
+  vehicle: String, default='car'
+  maxWalkMeters: double, default=400.0
+  womenOnly: bool, default=false
+  updatedAt: DateTime, default=now

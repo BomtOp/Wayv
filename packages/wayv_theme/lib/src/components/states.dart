@@ -25,7 +25,7 @@ class WayvSkeleton extends StatefulWidget {
         decoration: BoxDecoration(
           color: WayvColors.card,
           borderRadius: WayvRadius.lgAll,
-          border: Border.all(color: WayvColors.border),
+          border: Border.all(color: WayvColors.ink, width: WayvStroke.regular),
         ),
         child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
@@ -86,7 +86,7 @@ class _WayvSkeletonState extends State<WayvSkeleton> with SingleTickerProviderSt
               gradient: LinearGradient(
                 begin: Alignment(t - 1, 0),
                 end: Alignment(t + 1, 0),
-                colors: const [WayvColors.cardRaised, Color(0xFF24354B), WayvColors.cardRaised],
+                colors: const [WayvColors.surface, WayvColors.limeSoft, WayvColors.surface],
               ),
             ),
           );
@@ -124,10 +124,12 @@ class _MessageState extends StatelessWidget {
             width: 64,
             height: 64,
             decoration: BoxDecoration(
-              color: tint.withValues(alpha: 0.12),
+              color: tint,
               shape: BoxShape.circle,
+              border: Border.all(color: WayvColors.ink, width: WayvStroke.regular),
+              boxShadow: WayvShadows.small,
             ),
-            child: Icon(icon, color: tint, size: 28),
+            child: Icon(icon, color: WayvColors.ink, size: 28),
           ),
           const SizedBox(height: WayvSpace.lg),
           Text(title, style: WayvText.heading, textAlign: TextAlign.center),

@@ -1,53 +1,74 @@
 import 'package:flutter/widgets.dart';
 
-/// Colour tokens from the master brief: midnight + electric cyan.
+/// Colour tokens: comic book paper and ink.
+/// The names are kept from the first design (cyan = primary pop colour,
+/// lime = secondary pop colour) so every screen restyles from here.
 /// Screens use these names, never raw hex values.
 abstract final class WayvColors {
-  // Surfaces, darkest to lightest.
-  static const background = Color(0xFF0B1018);
-  static const surface = Color(0xFF111A27);
-  static const card = Color(0xFF172333);
-  static const cardRaised = Color(0xFF1C2A3D);
+  /// Outline and text ink. Every panel, button and figure is outlined in it.
+  static const ink = Color(0xFF1B1830);
 
-  // Accents.
-  static const cyan = Color(0xFF52E5E0);
-  static const lime = Color(0xFFB6F36B);
+  // Surfaces: newsprint paper, lightest on top.
+  static const background = Color(0xFFFFF4DA);
+  static const surface = Color(0xFFFFE9B5);
+  static const card = Color(0xFFFFFFFF);
+  static const cardRaised = Color(0xFFFFFAEE);
+
+  // Pop colours.
+  static const cyan = Color(0xFF27A8FF); // primary: action blue
+  static const lime = Color(0xFFFFD23F); // secondary: comic yellow
+  static const pink = Color(0xFFFF6FB1);
+  static const purple = Color(0xFF8C6BFF);
+  static const orange = Color(0xFFFF9330);
+
+  /// Darker versions of the pop colours for text and icons on white.
+  static const cyanInk = Color(0xFF0A68B8);
+  static const limeInk = Color(0xFF8A5A00);
 
   // Text.
-  static const textPrimary = Color(0xFFF4F7FA);
-  static const textSecondary = Color(0xFF96A5B5);
-  static const textMuted = Color(0xFF64748A);
+  static const textPrimary = ink;
+  static const textSecondary = Color(0xFF4A4562);
+  static const textMuted = Color(0xFF7D7792);
 
-  /// Text and icons drawn on a cyan or lime fill.
-  static const onAccent = Color(0xFF071318);
+  /// Text and icons drawn on a pop-colour fill.
+  static const onAccent = ink;
 
-  // Borders: subtle dark blue-grey.
-  static const border = Color(0xFF223246);
-  static const borderStrong = Color(0xFF2E425B);
+  // Borders are ink: comics outline everything.
+  static const border = Color(0x331B1830);
+  static const borderStrong = ink;
 
-  // Status. Kept muted so they don't compete with the accents.
-  static const success = Color(0xFF6FE3A1);
-  static const warning = Color(0xFFF2C46D);
-  static const danger = Color(0xFFF2777A);
+  // Status.
+  static const success = Color(0xFF22B573);
+  static const warning = Color(0xFFFF9330);
+  static const danger = Color(0xFFFF4D5E);
 
-  /// Faint cyan wash for selected states and focus rings.
-  static const cyanSoft = Color(0x1F52E5E0);
-  static const limeSoft = Color(0x1FB6F36B);
+  /// Flat tints for selected states and pills.
+  static const cyanSoft = Color(0xFFD5EEFF);
+  static const limeSoft = Color(0xFFFFF1BA);
+  static const pinkSoft = Color(0xFFFFDDEC);
+  static const dangerSoft = Color(0xFFFFDCE0);
+  static const warningSoft = Color(0xFFFFE6CC);
 
-  /// The one approved gradient: cyan to lime, for the signature moment and
-  /// primary progress only.
+  /// Progress fill: yellow into orange, like a comic power bar.
   static const accentGradient = LinearGradient(
-    colors: [cyan, lime],
+    colors: [lime, orange],
     begin: Alignment.centerLeft,
     end: Alignment.centerRight,
   );
 
-  /// Depth gradient for full-screen backgrounds.
+  /// Paper background.
   static const backgroundGradient = LinearGradient(
-    colors: [Color(0xFF0E1622), background],
+    colors: [Color(0xFFFFF7E3), background],
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
   );
+}
+
+/// Outline widths.
+abstract final class WayvStroke {
+  static const double thin = 1.5;
+  static const double regular = 2.5;
+  static const double bold = 3.5;
 }
 
 /// 4-point spacing scale. Use only these values for padding and gaps.
@@ -67,10 +88,10 @@ abstract final class WayvSpace {
 
 /// One radius scale for every surface, so geometry stays consistent.
 abstract final class WayvRadius {
-  static const double sm = 10;
-  static const double md = 16;
-  static const double lg = 24;
-  static const double xl = 32;
+  static const double sm = 8;
+  static const double md = 12;
+  static const double lg = 16;
+  static const double xl = 22;
   static const double pill = 999;
 
   static const BorderRadius smAll = BorderRadius.all(Radius.circular(sm));
@@ -80,21 +101,22 @@ abstract final class WayvRadius {
   static const BorderRadius pillAll = BorderRadius.all(Radius.circular(pill));
 }
 
-/// Layered, low-contrast shadows. Dark UIs read depth from surface colour
-/// first; shadows only separate floating layers.
+/// Hard, offset ink shadows: the printed-comic look. No blur, so they
+/// are cheap to draw on mid-range phones.
 abstract final class WayvShadows {
   static const List<BoxShadow> card = [
-    BoxShadow(color: Color(0x66000000), blurRadius: 24, offset: Offset(0, 12)),
-    BoxShadow(color: Color(0x33000000), blurRadius: 4, offset: Offset(0, 1)),
+    BoxShadow(color: WayvColors.ink, offset: Offset(4, 4)),
+  ];
+  static const List<BoxShadow> small = [
+    BoxShadow(color: WayvColors.ink, offset: Offset(2, 2)),
   ];
   static const List<BoxShadow> floating = [
-    BoxShadow(color: Color(0x80000000), blurRadius: 40, offset: Offset(0, 20)),
-    BoxShadow(color: Color(0x40000000), blurRadius: 8, offset: Offset(0, 2)),
+    BoxShadow(color: WayvColors.ink, offset: Offset(6, 6)),
   ];
 
-  /// Soft cyan halo for the single focused element on a screen.
+  /// Kept for the focused element; now a hard shadow too.
   static const List<BoxShadow> accentGlow = [
-    BoxShadow(color: Color(0x3352E5E0), blurRadius: 24, spreadRadius: -4),
+    BoxShadow(color: WayvColors.ink, offset: Offset(0, 4)),
   ];
 }
 
@@ -108,9 +130,13 @@ abstract final class WayvMotion {
   static const Duration reveal = Duration(milliseconds: 900);
 
   /// The route-convergence moment.
-  static const Duration signature = Duration(milliseconds: 2400);
+  static const Duration signature = Duration(milliseconds: 2600);
 
   static const Curve standard = Curves.easeOutCubic;
+
+  /// Overshoot for things that pop in: bubbles, badges, characters.
+  static const Curve pop = Curves.elasticOut;
+  static const Curve bouncy = Cubic(0.34, 1.56, 0.64, 1.0);
   static const Curve emphasized = Cubic(0.2, 0.0, 0.0, 1.0);
   static const Curve exit = Curves.easeInCubic;
 

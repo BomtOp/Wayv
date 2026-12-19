@@ -13,5 +13,50 @@ emailIdp:
   - hasAccount:
 jwtRefresh:
   - refreshAccessToken:
+bootstrap:
+  - seedAndGetProfile:
+  - listDemoPersonas:
+  - verifyCommunity:
+  - listNotifications:
+  - markAllNotificationsRead:
+community:
+  - getDashboard:
+  - applyReferralCode:
+  - postAnnouncement:
+commute:
+  - getCommute:
+  - saveCommute:
+  - listActiveOffers:
+  - publishOffer:
+matching:
+  - findMatches:
+  - getRecommendations:
+rewards:
+  - getRewards:
+  - getReliabilityHistory:
+  - redeemReward:
+  - getInterCampusChallenges:
+ride:
+  - getActiveRide:
+  - watchRide:
+  - listRideMessages:
+  - sendRideMessage:
+  - watchRideChat:
+  - triggerPreRideReminder:
+  - confirmRide:
+  - formDriverGroup:
+  - updateTripCosts:
+  - commitAttendance:
+  - advanceStage:
+  - reportNoShow:
+  - rateRide:
+  - cancelRider:
+  - cancelDriver:
+wallet:
+  - getWallet:
+  - markPaid:
+  - markFailed:
+  - raiseDispute:
+  - refundOrAdjust:
 greeting:
   - hello:

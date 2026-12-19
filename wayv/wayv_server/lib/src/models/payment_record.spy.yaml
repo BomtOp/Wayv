@@ -1,0 +1,19 @@
+class: PaymentRecord
+table: payment_record
+fields:
+  rideGroupId: int?
+  payerUserKey: String
+  payeeUserKey: String
+  payeeName: String
+  payeeUpiId: String?
+  rideLabel: String
+  amount: int
+  status: String, default='pending'
+  disputeReason: String?
+  adjustmentNote: String?
+  createdAt: DateTime, default=now
+indexes:
+  payment_payer_idx:
+    fields: payerUserKey
+  payment_group_idx:
+    fields: rideGroupId

@@ -1,0 +1,30 @@
+class: CommuterProfile
+table: commuter_profile
+fields:
+  userKey: String, unique
+  name: String
+  initials: String
+  headline: String
+  gender: String, default='undisclosed'
+  communitySlug: String?
+  communityEmail: String?
+  communityVerified: bool, default=false
+  vehicle: String?
+  plate: String?
+  upiId: String?
+  kmPerLitre: double, default=16.0
+  ratingSum: int, default=47
+  ratingCount: int, default=10
+  ridesShared: int, default=0
+  points: int, default=0
+  streakDays: int, default=0
+  sharedKm: double, default=0.0
+  savedRupees: int, default=0
+  ridesThisWeek: int, default=0
+  referralCode: String
+  isAmbassador: bool, default=false
+  hasStreakFreeze: bool, default=false
+  createdAt: DateTime, default=now
+indexes:
+  commuter_profile_community_idx:
+    fields: communitySlug

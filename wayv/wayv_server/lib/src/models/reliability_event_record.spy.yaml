@@ -1,0 +1,10 @@
+class: ReliabilityEventRecord
+table: reliability_event_record
+fields:
+  userKey: String
+  rideGroupId: int?
+  eventType: String
+  occurredAt: DateTime
+indexes:
+  reliability_user_idx:
+    fields: userKey
