@@ -4,7 +4,7 @@ Wayv matches commuters on the same route into shared rides, splits the cost
 fairly, and when a driver cancels, it moves the riders to a backup driver in
 milliseconds. You can run your ride by voice in English, Hindi or Telugu.
 
-Built for the **Yugmora Hackathon, Mobility Tech track**.
+**Team Silent Void · YGMT002 · Mobility Tech · Yugmora Hackathon**
 
 | Try it | Link |
 | --- | --- |
@@ -51,6 +51,31 @@ that runs the real backup flow.
   matched first. Referrals, streaks, points, badges, leaderboards and campus
   challenges reward regular carpooling.
 
+## Simulation: how often backup matching saves the ride
+
+This is a simulation, not field data. It uses straight-line routes and
+synthetic commuters. Each run covers 1,000 mornings on one 20 km corridor
+into a campus: 40 riders, cars with 3 seats, a 10% chance that each driver
+cancels and an 8% chance that each rider drops out. Cars are formed, and
+cancellations handled, by the real `wayv_matching` engine.
+
+| Drivers that morning | Riders matched (of 40) | Riders hit by a driver cancel | Re-homed automatically by Wayv |
+| --- | --- | --- | --- |
+| 12 | 28.8 | 2,803 | **57.1%** |
+| 15 | 31.3 | 2,834 | **71.4%** |
+| 18 | 32.7 | 3,027 | **82.8%** |
+
+The more drivers on the corridor, the more spare seats there are, so more
+riders are rescued when a driver cancels. Without backup matching, every
+one of these riders would have been stranded. To reproduce a row (the
+arguments are mornings, driver cancel chance, rider cancel chance, random
+seed and number of drivers):
+
+```sh
+cd packages/wayv_matching
+dart run bin/backup_sim.dart 1000 0.10 0.08 7 15
+```
+
 ## Architecture
 
 ```
@@ -67,10 +92,11 @@ Flutter app (Android, web)  ──►  Serverpod 4.2 server on Serverpod Cloud  
 | `wayv/wayv_client` | Client code generated from the server |
 | `wayv/wayv_flutter` | The Flutter app: five tabs (Home, Explore, Rides, Wallet, Profile) plus the judge web view |
 | `packages/wayv_theme` | Comic-style Flutter design system: tokens, typography, components |
+| `packages/wayv_matching` | Standalone copy of the engine with its scenario tests and the backup simulation |
 
 ## Run it locally
 
-You need Flutter 3.44+, the Serverpod 4.2 CLI and Docker (for PostgreSQL).
+You need Flutter 3.50 (stable), the Serverpod 4.2 CLI and Docker (for PostgreSQL).
 
 ```sh
 cd wayv/wayv_server
@@ -99,14 +125,23 @@ To serve the web build and the judge view from the server, run
 `serverpod run flutter_build` in `wayv/wayv_server`, then open
 `http://localhost:8082/?judge=<ride number>`.
 
-## Tests
+## Tests and code quality
+
+Every package uses strict lints (the recommended set plus extras such as
+`unawaited_futures`, `prefer_final_locals` and `directives_ordering`) and
+analyzes with zero issues, infos included. The code is `dart format`-clean.
 
 ```sh
 cd wayv/wayv_server/packages/wayv_matching && dart test   # matching engine scenarios
 cd wayv/wayv_server && dart test                          # endpoints, voice intents, judge view
-cd wayv/wayv_flutter && flutter test                      # widgets, screens, 360x800 layout check
+cd wayv/wayv_flutter && flutter test                      # widgets, 360x800 layout check, screen goldens
 cd packages/wayv_theme && flutter test                    # design system
 ```
+
+Golden image tests are tagged `golden` and compared on macOS. CI runs on
+Linux, where fonts render differently, so it uses `--exclude-tags golden`.
+The server's integration tests need a local database, so CI runs the
+server's unit tests only.
 
 The voice intent tests cover English, Hindi and Telugu phrases. An optional
 test sends a real recording to Gnani:
