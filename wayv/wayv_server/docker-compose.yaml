@@ -1,0 +1,44 @@
+services:
+  # Development services
+  postgres:
+    image: ghcr.io/serverpod/postgres:16
+    ports:
+      - "8090:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: wayv
+      POSTGRES_PASSWORD: "1r0u4-v_rKCMCddF-QgG12YnL1Tm6qyQ"
+    volumes:
+      - wayv_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:6.2.6
+    ports:
+      - "8091:6379"
+    command: redis-server --requirepass "8oRpC-LD3YXFwmebn0c6qvIIilaKP7Yl"
+    environment:
+      - REDIS_REPLICATION_MODE=master
+
+  # Test services
+  postgres_test:
+    image: ghcr.io/serverpod/postgres:16
+    ports:
+      - "9090:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: wayv_test
+      POSTGRES_PASSWORD: "K1xVeH58YWOUUQCA6D72xQ3j8y-_tZXV"
+    volumes:
+      - wayv_test_data:/var/lib/postgresql/data
+
+  redis_test:
+    image: redis:6.2.6
+    ports:
+      - "9091:6379"
+    command: redis-server --requirepass "3jkQewuSW8EwO-DSbdhsE3E5aXjn9aOc"
+    environment:
+      - REDIS_REPLICATION_MODE=master
+
+volumes:
+  wayv_data:
+  wayv_test_data:

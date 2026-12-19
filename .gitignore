@@ -1,0 +1,7 @@
+.DS_Store
+.dart_tool/
+build/
+.claude/settings.local.json
+# Golden-test diff output
+**/test/failures/
+.claude/.cc-writes
