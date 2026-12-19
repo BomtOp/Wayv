@@ -11,6 +11,8 @@ import '../data/store.dart';
 import '../widgets/cast.dart';
 import '../widgets/common.dart';
 import '../widgets/route_canvas.dart';
+import '../widgets/voice_command.dart';
+import 'judge.dart';
 import 'wallet.dart';
 
 /// The active ride: live status, the people in the car, safety tools and
@@ -53,7 +55,9 @@ class RideBody extends StatelessWidget {
     final myPickup = store.isDriver ? null : plan.etaFor(store.myMatch!.rider.id, StopKind.pickup);
     final pickupStops = plan.stops.where((s) => s.kind == StopKind.pickup).toList();
 
-    return ListView(
+    return _RemoteBackupListener(
+      store: store,
+      child: ListView(
       padding: const EdgeInsets.fromLTRB(WayvSpace.page, WayvSpace.xs, WayvSpace.page, wayvTabBarHeight + WayvSpace.xl),
       children: [
         Container(
@@ -195,6 +199,10 @@ class RideBody extends StatelessWidget {
           ),
         if (store.stage == RideStage.approaching && store.isDriver)
           _DriverCodeVerifyCard(store: store),
+        if (store.stage != RideStage.completed) ...[
+          const SizedBox(height: WayvSpace.md),
+          const VoiceCommandCard(),
+        ],
         if (store.isDriver && pickupStops.isNotEmpty) ...[
           const SectionHeader('Pickup itinerary'),
           WayvCard(
@@ -291,6 +299,15 @@ class RideBody extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('Drive the story on stage. Each step runs the real engine.', style: WayvText.caption),
             const SizedBox(height: WayvSpace.sm),
+            if (store.judgeUrl != null) ...[
+              WayvButton(
+                label: 'Show judges QR',
+                icon: Icons.qr_code_2_rounded,
+                compact: true,
+                onPressed: () async => Navigator.of(context).push(fadeRoute(const JudgeQrScreen())),
+              ),
+              const SizedBox(height: WayvSpace.xs),
+            ],
             if (store.stage != RideStage.completed)
               WayvButton(
                 label: switch (store.stage) {
@@ -354,6 +371,7 @@ class RideBody extends StatelessWidget {
           ]),
         ),
       ],
+      ),
     );
   }
 
@@ -458,6 +476,50 @@ class RideBody extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Shows the backup story when the ride is cancelled from somewhere else,
+/// e.g. a judge pressing "Driver cancels" on their own phone.
+class _RemoteBackupListener extends StatefulWidget {
+  final AppStore store;
+  final Widget child;
+  const _RemoteBackupListener({required this.store, required this.child});
+
+  @override
+  State<_RemoteBackupListener> createState() => _RemoteBackupListenerState();
+}
+
+class _RemoteBackupListenerState extends State<_RemoteBackupListener> {
+  @override
+  void initState() {
+    super.initState();
+    widget.store.addListener(_check);
+  }
+
+  @override
+  void didUpdateWidget(_RemoteBackupListener old) {
+    super.didUpdateWidget(old);
+    if (old.store != widget.store) {
+      old.store.removeListener(_check);
+      widget.store.addListener(_check);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.store.removeListener(_check);
+    super.dispose();
+  }
+
+  void _check() {
+    if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
+    if (widget.store.lastBackup != null && widget.store.consumeBackupReveal()) {
+      Navigator.of(context).push(fadeRoute(const BackupScreen()));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class _StatusTimeline extends StatelessWidget {

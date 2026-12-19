@@ -367,12 +367,17 @@ class _TimeStepper extends StatelessWidget {
       const SizedBox(height: WayvSpace.xs),
       Row(mainAxisAlignment: MainAxisAlignment.center, children: [
         _round(Icons.remove_rounded, 'Earlier', () => step(-5)),
-        SizedBox(
-          width: 76,
-          child: Text(
-            '${value.hour.toString().padLeft(2, '0')}:${value.minute.toString().padLeft(2, '0')}',
-            textAlign: TextAlign.center,
-            style: WayvText.numberL.copyWith(fontSize: 24),
+        Flexible(
+          child: SizedBox(
+            width: 76,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                '${value.hour.toString().padLeft(2, '0')}:${value.minute.toString().padLeft(2, '0')}',
+                textAlign: TextAlign.center,
+                style: WayvText.numberL.copyWith(fontSize: 24),
+              ),
+            ),
           ),
         ),
         _round(Icons.add_rounded, 'Later', () => step(5)),

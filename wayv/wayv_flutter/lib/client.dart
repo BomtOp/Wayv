@@ -28,9 +28,48 @@ late final Client client;
 Client? maybeClient;
 
 Future<void> initializeClient() async {
-  client = Client(await serverUrl)
+  _apiUrl = await serverUrl;
+  client = Client(_apiUrl!)
     ..connectivityMonitor = FlutterConnectivityMonitor()
     ..authSessionManager = FlutterAuthSessionManager();
   maybeClient = client;
   unawaited(client.auth.initialize());
+}
+
+String? _apiUrl;
+
+/// Base URL of the Flutter web app served by the Serverpod web server, used
+/// for the judges' QR code. Override with `--dart-define=WEB_URL=...`.
+String webAppBaseUrl() {
+  const override = String.fromEnvironment('WEB_URL');
+  if (override.isNotEmpty) {
+    return override.endsWith('/') ? override : '$override/';
+  }
+  final api = Uri.tryParse(_apiUrl ?? '');
+  if (api == null || api.host.isEmpty) {
+    return 'https://wayvitis.serverpod.space/';
+  }
+  // Serverpod Cloud: https://<project>.api.serverpod.space -> https://<project>.serverpod.space
+  if (api.host.contains('.api.')) {
+    return Uri(
+      scheme: api.scheme,
+      host: api.host.replaceFirst('.api.', '.'),
+      path: '/',
+    ).toString();
+  }
+  // Local runner: API on :8080, web server on :8082.
+  if (api.port == 8080) {
+    return Uri(
+      scheme: api.scheme,
+      host: api.host,
+      port: 8082,
+      path: '/',
+    ).toString();
+  }
+  return Uri(
+    scheme: api.scheme,
+    host: api.host,
+    port: api.port,
+    path: '/',
+  ).toString();
 }

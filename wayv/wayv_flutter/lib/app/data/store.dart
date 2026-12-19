@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
@@ -338,6 +339,12 @@ class AppStore extends ChangeNotifier {
     _chatSub?.cancel();
     _rideSub = c.ride.watchRide(rideGroupId).listen(
       (state) {
+        if (state.group.stage == 'cancelled') {
+          if (state.group.id == _activeRideGroupId) {
+            unawaited(_onServerRideCancelled(state));
+          }
+          return;
+        }
         tripTolls = state.group.tolls;
         tripParking = state.group.parking;
         confirmDeadlineAt = state.group.confirmDeadlineAt;
@@ -842,7 +849,7 @@ class AppStore extends ChangeNotifier {
       case RideStage.committed:
         _notice(Icons.handshake_rounded, 'You confirmed for 08:00', 'Everyone in the car is notified.');
       case RideStage.approaching:
-        _notice(Icons.near_me_rounded, '${driverPerson.firstName} is 4 min away', 'Ride code ${rideCode}. Share it at pickup.');
+        _notice(Icons.near_me_rounded, '${driverPerson.firstName} is 4 min away', 'Ride code $rideCode. Share it at pickup.');
       case RideStage.started:
         _notice(Icons.route_rounded, 'Ride started', 'Live trip shared with your emergency contact.');
       case RideStage.completed:
@@ -885,8 +892,36 @@ class AppStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// My driver drops out: move me to the best other driver.
+  /// My driver drops out: move me to the best other driver. Online, the
+  /// server runs the backup flow so every phone and the judge screen see it.
   Future<void> simulateDriverCancels() async {
+    final c = maybeClient;
+    final gid = _activeRideGroupId;
+    if (c != null && gid != null && !isDriver) {
+      _following = true;
+      try {
+        final cancelledName = driverPerson.name;
+        final cancelledId = driverPerson.id;
+        final outcome = await c.ride.cancelDriver(gid, _persona.id);
+        if (outcome.newRide != null) {
+          await _adoptServerRide(
+            outcome.newRide!,
+            cancelledName: cancelledName,
+            cancelledUserId: cancelledId,
+            searchMs: outcome.searchMs,
+          );
+          return;
+        }
+      } catch (_) {
+        // Fall through to the on-device engine.
+      } finally {
+        _following = false;
+      }
+    }
+    await _simulateDriverCancelsLocally();
+  }
+
+  Future<void> _simulateDriverCancelsLocally() async {
     final g = group!;
     final cancelled = g.plan.offer;
     final sw = Stopwatch()..start();
@@ -912,6 +947,174 @@ class AppStore extends ChangeNotifier {
     _notice(Icons.sync_rounded, '${cancelled.name.split(' ').first} cancelled',
         mine == null ? 'No backup found yet. We will keep looking.' : 'Backup: ${mine.offer.name.split(' ').first} picks you up at ${_hhmm(mine.pickupEta!)}.');
     notifyListeners();
+  }
+
+  // ---- live backup, voice and judges ----
+  bool _following = false;
+  bool _voiceInFlight = false;
+
+  /// Set when someone else (a judge, the driver's phone) cancelled this ride;
+  /// the ride screen shows the backup story once and clears it.
+  bool backupRevealPending = false;
+  bool consumeBackupReveal() {
+    if (!backupRevealPending) return false;
+    backupRevealPending = false;
+    return true;
+  }
+
+  int? get activeRideGroupId => _activeRideGroupId;
+  bool get isOnline => maybeClient != null;
+
+  /// Public judge link for the live ride, opened by scanning the QR code.
+  String? get judgeUrl {
+    final gid = _activeRideGroupId;
+    if (gid == null) return null;
+    return '${webAppBaseUrl()}?judge=$gid';
+  }
+
+  Future<void> _onServerRideCancelled(api.RideStateDto cancelled) async {
+    if (_following || _voiceInFlight) return;
+    final c = maybeClient;
+    if (c == null) return;
+    _following = true;
+    try {
+      if (isDriver) {
+        _notice(Icons.sync_rounded, 'Ride cancelled',
+            'Your riders were moved to backup drivers automatically.');
+        resetRide();
+        return;
+      }
+      final next = await c.ride.getActiveRide(_persona.id);
+      if (next == null) {
+        _notice(Icons.sync_rounded, '${cancelled.driver.name.split(' ').first} cancelled',
+            'No backup found yet. We will keep looking.');
+        notifyListeners();
+        return;
+      }
+      await _adoptServerRide(
+        next,
+        cancelledName: cancelled.driver.name,
+        cancelledUserId: cancelled.driver.userKey,
+        searchMs: null,
+      );
+      backupRevealPending = true;
+      notifyListeners();
+    } catch (_) {
+    } finally {
+      _following = false;
+    }
+  }
+
+  /// Mirrors the backup ride the server chose into the on-device engine, so
+  /// the map, fares and car view all show the same driver as the server.
+  Future<void> _adoptServerRide(
+    api.RideStateDto next, {
+    required String cancelledName,
+    required String cancelledUserId,
+    required int? searchMs,
+  }) async {
+    final offer = offers.where((o) => o.id == next.group.offerKey).firstOrNull;
+    MatchResult? mine;
+    if (offer != null) {
+      final res = await engine.evaluate(offer, myRequest);
+      if (res.feasible && res.plan != null) mine = res;
+    }
+    if (mine == null) {
+      await _simulateDriverCancelsLocally();
+    } else {
+      myMatch = mine;
+      group = await engine.formGroup(mine.offer, _candidateRiders.take(40).toList(),
+          startFrom: mine.plan, keepMembers: [mine]);
+      stage = RideStage.confirmed;
+      reliabilityEventsFor[cancelledUserId] = ReliabilityEventType.cancelledLate;
+      lastBackup = BackupOutcome(
+        cancelledName: cancelledName,
+        driverCancelled: true,
+        newMatch: mine,
+        searchTime: Duration(milliseconds: searchMs ?? 0),
+      );
+      _refreshFare();
+      _notice(Icons.sync_rounded, '${cancelledName.split(' ').first} cancelled',
+          'Backup: ${mine.offer.name.split(' ').first} picks you up at ${_hhmm(mine.pickupEta!)}.');
+    }
+    final gid = next.group.id;
+    if (gid != null) {
+      _activeRideGroupId = gid;
+      tripTolls = next.group.tolls;
+      tripParking = next.group.parking;
+      confirmDeadlineAt = next.group.confirmDeadlineAt;
+      _watchRideStream(gid);
+    }
+    notifyListeners();
+  }
+
+  /// Sends a recorded WAV clip to Gnani via the server and applies the result.
+  Future<api.VoiceCommandDto> voiceCommand(Uint8List wav) =>
+      _runVoice((c, gid) => c.voice.command(
+            ByteData.sublistView(wav),
+            'command.wav',
+            _persona.id,
+            gid,
+          ));
+
+  /// Typed fallback for noisy venues; same intents as the mic.
+  Future<api.VoiceCommandDto> typedCommand(String text) =>
+      _runVoice((c, gid) => c.voice.typedCommand(text, _persona.id, gid));
+
+  Future<api.VoiceCommandDto> _runVoice(
+    Future<api.VoiceCommandDto> Function(api.Client c, int? gid) call,
+  ) async {
+    final c = maybeClient;
+    if (c == null) {
+      return api.VoiceCommandDto(
+        transcript: '',
+        languageCode: '',
+        intent: 'unknown',
+        outcome: 'Voice commands need the Wayv server. Check your connection.',
+        ok: false,
+        errorType: 'offline',
+      );
+    }
+    final cancelledName = hasRide ? driverPerson.name : '';
+    final cancelledId = hasRide ? driverPerson.id : '';
+    _voiceInFlight = true;
+    try {
+      final r = await call(c, _activeRideGroupId);
+      if (!r.ok) return r;
+      switch (r.intent) {
+        case 'driverCancel':
+          if (isDriver) {
+            _notice(Icons.sync_rounded, 'You cancelled today\'s drive',
+                'Your riders were moved to backup drivers automatically.');
+            resetRide();
+          } else if (r.backup?.newRide != null) {
+            await _adoptServerRide(
+              r.backup!.newRide!,
+              cancelledName: cancelledName,
+              cancelledUserId: cancelledId,
+              searchMs: r.backup!.searchMs,
+            );
+          }
+        case 'riderCancel':
+          _notice(Icons.event_busy_rounded, 'You left this ride', r.outcome);
+          resetRide();
+        case 'runningLate':
+          _notice(Icons.schedule_rounded, 'Delay shared', r.outcome);
+          notifyListeners();
+      }
+      return r;
+    } catch (e) {
+      return api.VoiceCommandDto(
+        transcript: '',
+        languageCode: '',
+        intent: 'unknown',
+        outcome: 'Could not reach the Wayv server. Try the typed command.',
+        ok: false,
+        errorType: 'network',
+      );
+    } finally {
+      _voiceInFlight = false;
+    }
   }
 
   /// Late cancellations recorded against other people in this session.

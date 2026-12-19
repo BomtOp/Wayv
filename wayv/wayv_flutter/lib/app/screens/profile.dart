@@ -8,6 +8,7 @@ import '../data/store.dart';
 import '../widgets/cast.dart';
 import '../widgets/common.dart';
 import 'commute_setup.dart';
+import 'judge.dart';
 import 'onboarding.dart';
 import 'ride.dart';
 import 'shell.dart';
@@ -93,6 +94,12 @@ class ProfileTab extends StatelessWidget {
             onTap: () => _editEmergencyContact(context, store)),
         _NavRow(icon: Icons.location_on_rounded, title: 'Location sharing', detail: 'Only during active rides',
             onTap: () {}),
+        _NavRow(
+          icon: Icons.qr_code_2_rounded,
+          title: 'Show judges',
+          detail: store.judgeUrl == null ? 'QR appears once you have a live ride' : 'QR code for the live judge view',
+          onTap: () => Navigator.of(context).push(fadeRoute(const JudgeQrScreen())),
+        ),
         _NavRow(
           icon: Icons.play_circle_fill_rounded,
           title: 'Quick demo scenarios',
@@ -485,7 +492,7 @@ class _RewardsScreenState extends State<RewardsScreen> {
           physics: const NeverScrollableScrollPhysics(),
           mainAxisSpacing: WayvSpace.xs,
           crossAxisSpacing: WayvSpace.xs,
-          childAspectRatio: 0.66,
+          childAspectRatio: 0.6,
           children: [for (final b in store.badges) AchievementTile(badge: b)],
         ),
         const SizedBox(height: WayvSpace.md),
