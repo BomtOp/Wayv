@@ -1,39 +1,113 @@
-# Wayv
+# Wayv: carpooling that doesn't break when plans do
 
-Hackathon prep for the Yugmora Hackathon (Serverpod + Flutter). Built before
-the tracks are announced, so only the parts that survive any track are here.
+Wayv matches commuters on the same route into shared rides, splits the cost
+fairly, and when a driver cancels, it moves the riders to a backup driver in
+milliseconds. You can run your ride by voice in English, Hindi or Telugu.
 
-| Package | What it is | Runs in |
-| --- | --- | --- |
-| `packages/wayv_matching` | Matching engine, backup matching, cost-share fares, reliability score. Pure Dart. | Serverpod server (and Flutter, if needed) |
-| `packages/wayv_theme` | Design system from the master brief: tokens, type, theme, components. | Flutter app |
+Built for the **Yugmora Hackathon, Mobility Tech track**.
 
-## Using them in the App Studio project
+| Try it | Link |
+| --- | --- |
+| Live app (web) | https://wayvitis.serverpod.space |
+| Live judge view of a ride | `https://wayvitis.serverpod.space/?judge=<ride number>` (no sign-in) |
+| API | https://wayvitis.api.serverpod.space |
 
-Create the Serverpod project in App Studio (it makes `wayv_server`,
-`wayv_client` and `wayv_flutter`), put it next to `packages/`, then add path
-dependencies:
+In the app, **Profile → Show judges** displays a QR code for the live ride.
+Scanning it opens the judge view on any phone. It shows the driver, riders,
+pickup times and fares updating live, plus one big **Driver cancels** button
+that runs the real backup flow.
 
-```yaml
-# wayv_server/pubspec.yaml
-dependencies:
-  wayv_matching:
-    path: ../packages/wayv_matching
+<p>
+  <img src="wayv/wayv_flutter/test/goldens/screens/11_ride.png" width="240" alt="Live ride screen with the Talk to Wayv voice card">
+  <img src="wayv/wayv_flutter/test/goldens/screens/12_backup.png" width="240" alt="Backup driver found after a cancellation">
+  <img src="wayv/wayv_flutter/test/goldens/screens/09_results.png" width="240" alt="Ranked ride matches">
+</p>
 
-# wayv_flutter/pubspec.yaml
-dependencies:
-  wayv_theme:
-    path: ../packages/wayv_theme
+## Features
+
+- **Smart ride matching.** Wayv checks route overlap, the driver's extra
+  detour, pickup time windows, walking distance, vehicle type (car or bike),
+  women-only preference and verified community. It scores every possible pairing
+  and explains *why* each match was picked.
+- **Backup on cancel.** If a co-rider drops out, the free seat is filled from
+  standby riders. If the driver drops out, each rider is re-matched to the best
+  other driver, pending payments are refunded, and the late cancellation counts
+  against the driver's reliability score. Every phone and judge screen updates
+  live through a Serverpod stream.
+- **Voice commands with Gnani.** Hold the mic and say "I'm running late",
+  "Where is my ride?", "Cancel my ride" or "I can't drive today" in English,
+  Hindi (हिन्दी) or Telugu (తెలుగు). Gnani Vachana speech-to-text
+  (`prisma-v3.0`, automatic language detection) transcribes it on the server.
+  The command then runs through the same ride logic as the buttons. A typed
+  fallback covers noisy venues.
+- **Judge QR.** A public view scoped to the demo ride only, with a button to
+  make the driver cancel.
+- **Fair split and UPI.** Fuel, tolls and parking are split by how far each
+  person rides, plus a detour charge. Payment opens your UPI app; payments can
+  be tracked, disputed and refunded.
+- **Reliability.** Riders confirm 30 minutes before pickup. The app tracks
+  no-shows, ratings and a reliability score it can explain.
+- **Communities and rewards.** Verified college and company communities are
+  matched first. Referrals, streaks, points, badges, leaderboards and campus
+  challenges reward regular carpooling.
+
+## Architecture
+
+```
+Flutter app (Android, web)  ──►  Serverpod 4.2 server on Serverpod Cloud  ──►  PostgreSQL
+        │                              │
+        └── wayv_theme (comic UI)      ├── wayv_matching (pure-Dart engine)
+                                       └── Gnani Vachana STT (voice)
 ```
 
-In the Flutter app: `MaterialApp(theme: buildWayvTheme(), ...)`.
+| Path | What it is |
+| --- | --- |
+| `wayv/wayv_server` | Serverpod server: endpoints for rides, matching, wallet, community, rewards, voice and judge view |
+| `wayv/wayv_server/packages/wayv_matching` | Matching, backup matching, fare split and reliability engine. Pure Dart, unit-tested |
+| `wayv/wayv_client` | Client code generated from the server |
+| `wayv/wayv_flutter` | The Flutter app: five tabs (Home, Explore, Rides, Wallet, Profile) plus the judge web view |
+| `packages/wayv_theme` | Comic-style Flutter design system: tokens, typography, components |
 
-## Checks
+## Run it locally
+
+You need Flutter 3.44+, the Serverpod 4.2 CLI and Docker (for PostgreSQL).
 
 ```sh
-cd packages/wayv_matching && dart test      # 25 tests, incl. the brief's 8 scenarios
-cd packages/wayv_theme && flutter test      # 8 tests + gallery golden
+cd wayv/wayv_server
+docker compose up -d            # PostgreSQL
+serverpod generate
+dart bin/main.dart --apply-migrations
 ```
 
-`packages/wayv_theme/test/goldens/gallery.png` is a rendered preview of the
-components.
+Voice commands need a Gnani API key. Put it in
+`wayv/wayv_server/config/passwords.yaml` (that file is git-ignored and never
+committed):
+
+```yaml
+shared:
+  gnaniApiKey: '<your Gnani key>'
+```
+
+Then run the app:
+
+```sh
+cd wayv/wayv_flutter
+flutter run --dart-define=SERVER_URL=http://localhost:8080/
+```
+
+To serve the web build and the judge view from the server, run
+`serverpod run flutter_build` in `wayv/wayv_server`, then open
+`http://localhost:8082/?judge=<ride number>`.
+
+## Tests
+
+```sh
+cd wayv/wayv_server/packages/wayv_matching && dart test   # matching engine scenarios
+cd wayv/wayv_server && dart test                          # endpoints, voice intents, judge view
+cd wayv/wayv_flutter && flutter test                      # widgets, screens, 360x800 layout check
+cd packages/wayv_theme && flutter test                    # design system
+```
+
+The voice intent tests cover English, Hindi and Telugu phrases. An optional
+test sends a real recording to Gnani:
+`GNANI_SAMPLE=clip.wav dart test test/integration/voice_gnani_live_test.dart`.
