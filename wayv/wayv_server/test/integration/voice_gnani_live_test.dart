@@ -25,7 +25,7 @@ void main() {
         'u_rohit',
         search.feasible.first.offerKey,
       );
-      final bytes = await File(sample!).readAsBytes();
+      final bytes = await File(sample).readAsBytes();
       final result = await endpoints.voice.command(
         sessionBuilder,
         ByteData.sublistView(Uint8List.fromList(bytes)),

@@ -254,8 +254,9 @@ class VoiceEndpoint extends Endpoint {
       _ => 'the ride is confirmed',
     };
     if (s.group.driverUserKey == userKey) {
-      if (s.members.isEmpty)
+      if (s.members.isEmpty) {
         return 'No riders yet. You leave at ${_hhmm(s.group.departureAt)}.';
+      }
       final first = s.members.first;
       return 'First pickup: ${first.riderName.split(' ').first} at ${_hhmm(first.pickupEta)}. '
           '${s.members.length} riders, $stage.';
