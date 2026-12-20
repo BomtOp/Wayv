@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -47,7 +48,11 @@ class MapMarker {
 
 /// Stylised dark map of the demo corridor. Offline and deterministic, so it
 /// works on demo-day wifi. Roads are approximate shapes, not navigation data.
-class RouteCanvas extends StatelessWidget {
+class RouteCanvas extends StatefulWidget {
+  /// Ambient map motion (moving traffic, flowing routes, bouncing pins).
+  /// Tests turn it off so frames settle.
+  static bool ambient = true;
+
   final List<RouteLayer> layers;
   final List<MapMarker> markers;
   final List<GeoPoint> dots;
@@ -82,7 +87,51 @@ class RouteCanvas extends StatelessWidget {
   });
 
   @override
+  State<RouteCanvas> createState() => _RouteCanvasState();
+}
+
+class _RouteCanvasState extends State<RouteCanvas>
+    with TickerProviderStateMixin {
+  late final AnimationController _loop = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 6),
+  );
+  late final AnimationController _intro = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1200),
+  );
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final still =
+        !RouteCanvas.ambient || MediaQuery.disableAnimationsOf(context);
+    if (still) {
+      _loop.stop();
+      _intro.value = 1;
+    } else if (!_started) {
+      _started = true;
+      unawaited(_loop.repeat());
+      unawaited(_intro.forward());
+    }
+  }
+
+  @override
+  void dispose() {
+    _loop.dispose();
+    _intro.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final c = widget;
+    final padding = c.padding;
+    final streetMap = c.streetMap;
+    final onTapGeo = c.onTapGeo;
+    final interactive = c.interactive;
+    final fit = c.fit;
     return LayoutBuilder(
       builder: (context, constraints) {
         final size = Size(
@@ -104,7 +153,12 @@ class RouteCanvas extends StatelessWidget {
             Positioned.fill(
               child: RepaintBoundary(
                 child: CustomPaint(
-                  painter: _MapPainter(this, hideBaseMap: streetMap),
+                  painter: _MapPainter(
+                    c,
+                    hideBaseMap: streetMap,
+                    loop: _loop,
+                    intro: _intro,
+                  ),
                   size: Size.infinite,
                 ),
               ),
@@ -115,7 +169,7 @@ class RouteCanvas extends StatelessWidget {
         if (onTapGeo != null) {
           map = GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTapUp: (d) => onTapGeo!(proj.invert(d.localPosition)),
+            onTapUp: (d) => onTapGeo(proj.invert(d.localPosition)),
             child: map,
           );
         }
@@ -238,10 +292,20 @@ class _Projector {
 class _MapPainter extends CustomPainter {
   final RouteCanvas c;
   final bool hideBaseMap;
-  _MapPainter(this.c, {this.hideBaseMap = false});
+  final Animation<double> loop;
+  final Animation<double> intro;
+  _MapPainter(
+    this.c, {
+    required this.loop,
+    required this.intro,
+    this.hideBaseMap = false,
+  }) : super(repaint: Listenable.merge([loop, intro]));
 
   @override
   void paint(Canvas canvas, Size size) {
+    final t = loop.value;
+    final ambient = loop.isAnimating;
+    final reveal = Curves.easeOutCubic.transform(intro.value);
     final rect = c.padding.deflateRect(Offset.zero & size);
     final fitPts = c.fit ?? [for (final r in roads) ...r];
     final proj = _Projector(fitPts, rect);
@@ -252,6 +316,27 @@ class _MapPainter extends CustomPainter {
       for (var x = 12.0; x < size.width; x += 22) {
         for (var y = 12.0; y < size.height; y += 22) {
           canvas.drawCircle(Offset(x, y), 1.3, grid);
+        }
+      }
+
+      // City blocks and parks, comic-paper style.
+      final block = Paint()..color = WayvColors.lime.withValues(alpha: 0.16);
+      final park = Paint()..color = WayvColors.success.withValues(alpha: 0.14);
+      final blockLine = Paint()
+        ..color = WayvColors.ink.withValues(alpha: 0.10)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2;
+      const cell = 46.0;
+      for (var x = 0.0; x < size.width; x += cell) {
+        for (var y = 0.0; y < size.height; y += cell) {
+          final h = ((x * 73856093).toInt() ^ (y * 19349663).toInt()) & 15;
+          if (h > 9) continue;
+          final r = RRect.fromRectAndRadius(
+            Rect.fromLTWH(x + 5, y + 5, cell - 10, cell - 10),
+            const Radius.circular(7),
+          );
+          canvas.drawRRect(r, h < 2 ? park : block);
+          canvas.drawRRect(r, blockLine);
         }
       }
 
@@ -286,6 +371,46 @@ class _MapPainter extends CustomPainter {
         canvas.drawPath(path, roadCasing);
         canvas.drawPath(path, road);
       }
+      final lane = Paint()
+        ..color = WayvColors.lime
+        ..strokeWidth = 1.4
+        ..style = PaintingStyle.stroke;
+      for (final r in roads) {
+        canvas.drawPath(_dash(_path(r, proj), 4, 8), lane);
+      }
+      // Ambient traffic: little comic cars moving along each road.
+      const carColors = [
+        WayvColors.pink,
+        WayvColors.cyan,
+        WayvColors.orange,
+        WayvColors.purple,
+      ];
+      var i = 0;
+      for (final r in roads) {
+        for (final m in _path(r, proj).computeMetrics()) {
+          for (var k = 0; k < 2; k++) {
+            final dir = (i + k).isEven;
+            var f = (t * (1 + (i % 2)) + i * 0.37 + k * 0.5) % 1.0;
+            if (!dir) f = 1 - f;
+            final tan = m.getTangentForOffset(m.length * f);
+            if (tan == null) continue;
+            canvas.save();
+            canvas.translate(tan.position.dx, tan.position.dy);
+            canvas.rotate(-tan.angle);
+            final body = RRect.fromRectAndRadius(
+              Rect.fromCenter(center: Offset.zero, width: 9, height: 5.5),
+              const Radius.circular(2),
+            );
+            canvas.drawRRect(body, Paint()..color = WayvColors.ink);
+            canvas.drawRRect(
+              body.deflate(1.2),
+              Paint()..color = carColors[(i + k) % carColors.length],
+            );
+            canvas.restore();
+          }
+          i++;
+        }
+      }
     }
 
     // Commuter density dots.
@@ -301,7 +426,9 @@ class _MapPainter extends CustomPainter {
     for (final l in c.layers) {
       if (l.points.length < 2 || l.progress <= 0) continue;
       var path = _path(l.points, proj);
-      if (l.progress < 1) path = _partial(path, l.progress);
+      final prog = l.progress * reveal;
+      if (prog <= 0) continue;
+      if (prog < 1) path = _partial(path, prog);
       if (l.color.a > 0.05) {
         canvas.drawPath(
           l.dashed ? _dash(path, 2, 7) : path,
@@ -320,6 +447,17 @@ class _MapPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round;
       canvas.drawPath(l.dashed ? _dash(path, 2, 7) : path, paint);
+      if (!l.dashed && l.width >= 3) {
+        // Dashes flowing toward the destination.
+        canvas.drawPath(
+          _dash(path, 7, 13, offset: (t * 6 % 1) * 20),
+          Paint()
+            ..color = WayvColors.card.withValues(alpha: 0.85)
+            ..strokeWidth = math.max(1.5, l.width * 0.4)
+            ..style = PaintingStyle.stroke
+            ..strokeCap = StrokeCap.round,
+        );
+      }
     }
 
     // Place labels.
@@ -345,8 +483,24 @@ class _MapPainter extends CustomPainter {
     }
 
     // Markers.
-    for (final m in c.markers) {
-      final o = proj(m.point);
+    for (var mi = 0; mi < c.markers.length; mi++) {
+      final m0 = c.markers[mi];
+      final pop = Curves.elasticOut.transform(
+        ((intro.value - mi * 0.08) / 0.7).clamp(0.0, 1.0),
+      );
+      if (pop <= 0.01) continue;
+      final m = MapMarker(
+        m0.point,
+        color: m0.color,
+        label: m0.label,
+        size: m0.size * pop,
+        pulse: m0.pulse ?? (ambient ? (t * 3 + mi * 0.3) % 1.0 : null),
+        icon: m0.icon,
+      );
+      final bob = ambient && m0.pulse == null
+          ? math.sin((t * 4 + mi * 0.25) * 2 * math.pi) * 1.8
+          : 0.0;
+      final o = proj(m.point) + Offset(0, bob);
       if (m.pulse != null) {
         final t = m.pulse!;
         canvas.drawCircle(
@@ -410,10 +564,14 @@ class _MapPainter extends CustomPainter {
     return out;
   }
 
-  Path _dash(Path p, double on, double off) {
+  Path _dash(Path p, double on, double off, {double offset = 0}) {
     final out = Path();
     for (final m in p.computeMetrics()) {
-      var d = 0.0;
+      var d = offset - (on + off);
+      if (d < 0) {
+        out.addPath(m.extractPath(0, math.max(0, d + on)), Offset.zero);
+        d += on + off;
+      }
       while (d < m.length) {
         out.addPath(m.extractPath(d, math.min(d + on, m.length)), Offset.zero);
         d += on + off;
