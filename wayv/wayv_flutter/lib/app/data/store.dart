@@ -533,35 +533,24 @@ class AppStore extends ChangeNotifier {
     final c = maybeClient;
     if (c != null) {
       unawaited(
-        c.commute
-            .saveCommute(
-              api.CommutePreference(
-                userKey: _persona.id,
-                pickupPlaceId: commute.pickup.id,
-                dropPlaceId: commute.drop.id,
-                earliestMin:
-                    commute.earliest.hour * 60 + commute.earliest.minute,
-                latestMin: commute.latest.hour * 60 + commute.latest.minute,
-                recurringDaysCsv: commute.days.join(','),
-                vehicle: commute.vehicle.name,
-                maxWalkMeters: commute.maxWalkMeters,
-                womenOnly: commute.womenOnly,
-              ),
-            )
-            .catchError(
-              (_) => api.CommutePreference(
-                userKey: _persona.id,
-                pickupPlaceId: commute.pickup.id,
-                dropPlaceId: commute.drop.id,
-                earliestMin:
-                    commute.earliest.hour * 60 + commute.earliest.minute,
-                latestMin: commute.latest.hour * 60 + commute.latest.minute,
-              ),
-            ),
+        c.commute.saveCommute(_commutePref()).then((_) {}, onError: (_) {}),
       );
     }
     notifyListeners();
   }
+
+  /// The commute on screen, in the server's shape.
+  api.CommutePreference _commutePref() => api.CommutePreference(
+    userKey: _persona.id,
+    pickupPlaceId: commute.pickup.id,
+    dropPlaceId: commute.drop.id,
+    earliestMin: commute.earliest.hour * 60 + commute.earliest.minute,
+    latestMin: commute.latest.hour * 60 + commute.latest.minute,
+    recurringDaysCsv: commute.days.join(','),
+    vehicle: commute.vehicle.name,
+    maxWalkMeters: commute.maxWalkMeters,
+    womenOnly: commute.womenOnly,
+  );
 
   DateTime _at(TimeOfDay t) => demoTime(t.hour, t.minute);
 
@@ -840,6 +829,9 @@ class AppStore extends ChangeNotifier {
     final c = maybeClient;
     if (c != null) {
       try {
+        // The server matches on its saved commute, so make sure it is the
+        // one on screen before confirming.
+        await c.commute.saveCommute(_commutePref());
         final state = await c.ride.confirmRide(_persona.id, m.offer.id);
         _activeRideGroupId = state.group.id;
         if (_activeRideGroupId != null) _watchRideStream(_activeRideGroupId!);
