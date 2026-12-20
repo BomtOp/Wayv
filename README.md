@@ -13,6 +13,7 @@ milliseconds. You can run your ride by voice in English, Hindi or Telugu.
 | Live app (web) | https://wayvitis.serverpod.space |
 | Live judge view of a ride | `https://wayvitis.serverpod.space/?judge=<ride number>` (no sign-in) |
 | API | https://wayvitis.api.serverpod.space |
+| On-stage demo steps | [DEMO_RUNBOOK.md](DEMO_RUNBOOK.md) |
 
 In the app, **Profile → Show judges** displays a QR code for the live ride.
 Scanning it opens the judge view on any phone. It shows the driver, riders,
