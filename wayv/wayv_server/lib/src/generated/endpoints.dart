@@ -754,6 +754,25 @@ class Endpoints extends _is.EndpointDispatch {
                     params['rideGroupId'],
                   ),
         ),
+        'resetDemo': _is.MethodConnector(
+          name: 'resetDemo',
+          params: {
+            'code': _is.ParameterDescription(
+              name: 'code',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['judge'] as _iolgfhr8.JudgeEndpoint).resetDemo(
+                    session,
+                    params['code'],
+                  ),
+        ),
         'watch': _is.MethodStreamConnector(
           name: 'watch',
           params: {

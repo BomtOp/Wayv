@@ -90,6 +90,57 @@ const serverKgCo2PerCarKm = 0.14;
 /// Idempotently populates PostgreSQL with the Northfield Tech Campus demo world
 /// so multi-device demos work immediately out of the box.
 class DemoSeedService {
+  /// The commute each demo persona starts with.
+  static List<CommutePreference> demoCommutes() => [
+    CommutePreference(
+      userKey: 'u_rohit',
+      pickupPlaceId: 'jubilee',
+      dropPlaceId: 'campus',
+      earliestMin: 8 * 60,
+      latestMin: 8 * 60 + 25,
+    ),
+    CommutePreference(
+      userKey: 'u_asha',
+      pickupPlaceId: 'banjara',
+      dropPlaceId: 'campus',
+      earliestMin: 8 * 60,
+      latestMin: 8 * 60 + 25,
+    ),
+    CommutePreference(
+      userKey: 'u_priya',
+      pickupPlaceId: 'madhapur',
+      dropPlaceId: 'campus',
+      earliestMin: 8 * 60 + 5,
+      latestMin: 8 * 60 + 30,
+    ),
+    CommutePreference(
+      userKey: 'u_kabir',
+      pickupPlaceId: 'begumpet',
+      dropPlaceId: 'campus',
+      earliestMin: 8 * 60,
+      latestMin: 8 * 60 + 25,
+    ),
+  ];
+
+  /// Puts the demo personas' commutes back to how they were seeded, in case
+  /// someone changed them while trying the app.
+  static Future<void> restoreDemoCommutes(Session session) async {
+    for (final pref in demoCommutes()) {
+      final existing = await CommutePreference.db.findFirstRow(
+        session,
+        where: (t) => t.userKey.equals(pref.userKey),
+      );
+      if (existing == null) {
+        await CommutePreference.db.insertRow(session, pref);
+      } else {
+        await CommutePreference.db.updateRow(
+          session,
+          pref.copyWith(id: existing.id, updatedAt: DateTime.now().toUtc()),
+        );
+      }
+    }
+  }
+
   static Future<void> ensureSeeded(Session session) async {
     final existing = await Community.db.findFirstRow(
       session,
@@ -273,36 +324,7 @@ class DemoSeedService {
       ),
     ];
 
-    final prefs = <CommutePreference>[
-      CommutePreference(
-        userKey: 'u_rohit',
-        pickupPlaceId: 'jubilee',
-        dropPlaceId: 'campus',
-        earliestMin: 8 * 60,
-        latestMin: 8 * 60 + 25,
-      ),
-      CommutePreference(
-        userKey: 'u_asha',
-        pickupPlaceId: 'banjara',
-        dropPlaceId: 'campus',
-        earliestMin: 8 * 60,
-        latestMin: 8 * 60 + 25,
-      ),
-      CommutePreference(
-        userKey: 'u_priya',
-        pickupPlaceId: 'madhapur',
-        dropPlaceId: 'campus',
-        earliestMin: 8 * 60 + 5,
-        latestMin: 8 * 60 + 30,
-      ),
-      CommutePreference(
-        userKey: 'u_kabir',
-        pickupPlaceId: 'begumpet',
-        dropPlaceId: 'campus',
-        earliestMin: 8 * 60,
-        latestMin: 8 * 60 + 25,
-      ),
-    ];
+    final prefs = demoCommutes();
 
     final rnd = math.Random(42);
     const first = [
@@ -618,35 +640,6 @@ class DemoSeedService {
       ),
     ]);
 
-    await CommutePreference.db.insert(session, [
-      CommutePreference(
-        userKey: 'u_rohit',
-        pickupPlaceId: 'jubilee',
-        dropPlaceId: 'campus',
-        earliestMin: 8 * 60,
-        latestMin: 8 * 60 + 25,
-      ),
-      CommutePreference(
-        userKey: 'u_asha',
-        pickupPlaceId: 'banjara',
-        dropPlaceId: 'campus',
-        earliestMin: 8 * 60,
-        latestMin: 8 * 60 + 25,
-      ),
-      CommutePreference(
-        userKey: 'u_priya',
-        pickupPlaceId: 'madhapur',
-        dropPlaceId: 'campus',
-        earliestMin: 8 * 60 + 5,
-        latestMin: 8 * 60 + 30,
-      ),
-      CommutePreference(
-        userKey: 'u_kabir',
-        pickupPlaceId: 'begumpet',
-        dropPlaceId: 'campus',
-        earliestMin: 8 * 60,
-        latestMin: 8 * 60 + 25,
-      ),
-    ]);
+    await CommutePreference.db.insert(session, demoCommutes());
   }
 }

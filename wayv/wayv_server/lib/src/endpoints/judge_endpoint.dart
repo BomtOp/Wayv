@@ -1,6 +1,8 @@
 import 'package:serverpod/serverpod.dart';
 
 import '../generated/protocol.dart';
+import '../services/demo_seed_service.dart';
+import '../services/ride_lock.dart';
 import 'ride_endpoint.dart';
 
 /// Public, sign-in-free view for judges who scan the QR code on stage.
@@ -52,6 +54,44 @@ class JudgeEndpoint extends Endpoint {
     }
     return RideEndpoint().cancelDriver(session, rideGroupId, rider);
   }
+
+  /// Clears every ride, its chat, payments and reliability events, and puts
+  /// the demo personas' commutes back, so a demo starts from a clean slate. On a local development or test server it
+  /// needs nothing; anywhere else [code] must match the `demoResetCode` password,
+  /// and if that password isn't set the reset is switched off.
+  Future<int> resetDemo(Session session, String code) => RideLock.run(() async {
+    final mode = session.serverpod.runMode;
+    if (mode != 'development' && mode != 'test') {
+      final expected = session.serverpod.getPassword('demoResetCode');
+      if (expected == null || expected.isEmpty || code != expected) {
+        throw ArgumentError('Demo reset is not allowed.');
+      }
+    }
+    await DemoSeedService.ensureSeeded(session);
+    final rides = await RideGroupRecord.db.count(session);
+    await RideChatMessage.db.deleteWhere(
+      session,
+      where: (t) => Constant.bool(true),
+    );
+    await PaymentRecord.db.deleteWhere(
+      session,
+      where: (t) => t.rideGroupId.notEquals(null),
+    );
+    await ReliabilityEventRecord.db.deleteWhere(
+      session,
+      where: (t) => t.rideGroupId.notEquals(null),
+    );
+    await RideMemberRecord.db.deleteWhere(
+      session,
+      where: (t) => Constant.bool(true),
+    );
+    await RideGroupRecord.db.deleteWhere(
+      session,
+      where: (t) => Constant.bool(true),
+    );
+    await DemoSeedService.restoreDemoCommutes(session);
+    return rides;
+  });
 
   Future<RideGroupRecord> _requireDemoRide(
     Session session,

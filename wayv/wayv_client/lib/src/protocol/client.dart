@@ -576,6 +576,16 @@ class EndpointJudge extends _isc.EndpointRef {
         'driverCancels',
         {'rideGroupId': rideGroupId},
       );
+
+  /// Clears every ride, its chat, payments and reliability events, and puts
+  /// the demo personas' commutes back, so a demo starts from a clean slate. On a local development or test server it
+  /// needs nothing; anywhere else [code] must match the `demoResetCode` password,
+  /// and if that password isn't set the reset is switched off.
+  _ida.Future<int> resetDemo(String code) => caller.callServerEndpoint<int>(
+    'judge',
+    'resetDemo',
+    {'code': code},
+  );
 }
 
 /// Server-side ride matching & personalised partner recommendations (PS-1, PS-4, PS-5).
