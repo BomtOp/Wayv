@@ -62,8 +62,8 @@ class JudgeEndpoint extends Endpoint {
   Future<int> resetDemo(Session session, String code) => RideLock.run(() async {
     final mode = session.serverpod.runMode;
     if (mode != 'development' && mode != 'test') {
-      final expected = session.serverpod.getPassword('demoResetCode');
-      if (expected == null || expected.isEmpty || code != expected) {
+      final expected = session.serverpod.getPassword('demoResetCode')?.trim();
+      if (expected == null || expected.isEmpty || code.trim() != expected) {
         throw ArgumentError('Demo reset is not allowed.');
       }
     }
