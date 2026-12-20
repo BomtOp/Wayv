@@ -796,7 +796,16 @@ class RideEndpoint extends Endpoint {
         driverName: driverProfile?.name ?? 'Driver',
         stopwatch: sw,
       );
-      mine ??= moved;
+      if (mine == null) {
+        mine = moved;
+        // Tell every screen watching the old ride now, so the rider who
+        // asked sees the backup at once; the rest move straight after.
+        final cancelled = await RideGroupRecord.db.findById(
+          session,
+          rideGroupId,
+        );
+        if (cancelled != null) await _broadcastState(session, cancelled);
+      }
     }
     return mine!;
   }
