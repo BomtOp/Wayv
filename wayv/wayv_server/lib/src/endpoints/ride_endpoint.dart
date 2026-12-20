@@ -5,12 +5,14 @@ import '../future_calls/pre_ride_reminder_future_call.dart';
 import '../generated/protocol.dart';
 import '../services/demo_seed_service.dart';
 import '../services/matching_adapter.dart';
+import '../services/ride_lock.dart';
 
 /// Ride lifecycle, live updates, cost-share recalculation, no-show reporting,
 /// in-ride group chat, and automated backup matching (PS-1, PS-2, PS-3, PS-5).
 class RideEndpoint extends Endpoint {
   static String _channel(int rideGroupId) => 'ride-group-$rideGroupId';
   static String _chatChannel(int rideGroupId) => 'ride-chat-$rideGroupId';
+  static const _closedStages = {'completed', 'cancelled'};
 
   Future<RideStateDto?> getActiveRide(
     Session session,
@@ -131,6 +133,12 @@ class RideEndpoint extends Endpoint {
     Session session,
     String userKey,
     String offerKey,
+  ) => RideLock.run(() => _confirmRide(session, userKey, offerKey));
+
+  Future<RideStateDto> _confirmRide(
+    Session session,
+    String userKey,
+    String offerKey,
   ) async {
     await DemoSeedService.ensureSeeded(session);
     final offerRec = await DriverOfferRecord.db.findFirstRow(
@@ -141,6 +149,19 @@ class RideEndpoint extends Endpoint {
       throw ArgumentError('Offer not found: $offerKey');
     }
 
+    // One car per driver offer: a second confirm (a double tap, or a backup
+    // landing on a driver who already has riders) joins the car that exists.
+    final existing = await RideGroupRecord.db.findFirstRow(
+      session,
+      where: (t) =>
+          t.offerKey.equals(offerKey) & t.stage.notInSet(_closedStages),
+      orderBy: (t) => t.createdAt.desc(),
+    );
+    if (existing != null) {
+      return _joinExistingRide(session, existing, offerRec, userKey);
+    }
+
+    final busy = await _ridersInActiveRides(session);
     final candidates = await _loadCandidateRiders(
       session,
       vehicle: offerRec.vehicle,
@@ -163,7 +184,7 @@ class RideEndpoint extends Endpoint {
       throw ArgumentError('Selected ride is no longer feasible');
     }
     final others = candidates
-        .where((r) => r.userId != userKey)
+        .where((r) => r.userId != userKey && !busy.contains(r.userId))
         .take(35)
         .toList();
     final group = await engine.formGroup(
@@ -191,6 +212,11 @@ class RideEndpoint extends Endpoint {
   Future<RideStateDto> formDriverGroup(
     Session session,
     String driverUserKey,
+  ) => RideLock.run(() => _formDriverGroup(session, driverUserKey));
+
+  Future<RideStateDto> _formDriverGroup(
+    Session session,
+    String driverUserKey,
   ) async {
     await DemoSeedService.ensureSeeded(session);
     final offerRec = await DriverOfferRecord.db.findFirstRow(
@@ -214,15 +240,30 @@ class RideEndpoint extends Endpoint {
       offerRec,
       reliability: driverRel,
     );
+    final busy = await _ridersInActiveRides(session);
     final group = await MatchingAdapter.createEngine().formGroup(
       offer,
-      candidates.take(40).toList(),
+      candidates.where((c) => !busy.contains(c.userId)).take(40).toList(),
     );
     return _persistRideGroup(session, offerRec, group);
   }
 
   /// Updates tolls and parking on an active ride and recomputes every share (PS-2).
   Future<RideStateDto> updateTripCosts(
+    Session session,
+    int rideGroupId, {
+    required double tolls,
+    required double parking,
+  }) => RideLock.run(
+    () => _updateTripCosts(
+      session,
+      rideGroupId,
+      tolls: tolls,
+      parking: parking,
+    ),
+  );
+
+  Future<RideStateDto> _updateTripCosts(
     Session session,
     int rideGroupId, {
     required double tolls,
@@ -279,6 +320,12 @@ class RideEndpoint extends Endpoint {
     Session session,
     int rideGroupId,
     String userKey,
+  ) => RideLock.run(() => _commitAttendance(session, rideGroupId, userKey));
+
+  Future<RideStateDto> _commitAttendance(
+    Session session,
+    int rideGroupId,
+    String userKey,
   ) async {
     final groupRec = await RideGroupRecord.db.findById(session, rideGroupId);
     if (groupRec == null) throw ArgumentError('Ride not found');
@@ -305,7 +352,10 @@ class RideEndpoint extends Endpoint {
 
   /// Advances ride stage; on completion, updates streaks, points, CO2,
   /// savings, weekly challenges, reliability, payments, and referral rewards.
-  Future<RideStateDto> advanceStage(Session session, int rideGroupId) async {
+  Future<RideStateDto> advanceStage(Session session, int rideGroupId) =>
+      RideLock.run(() => _advanceStage(session, rideGroupId));
+
+  Future<RideStateDto> _advanceStage(Session session, int rideGroupId) async {
     final groupRec = await RideGroupRecord.db.findById(session, rideGroupId);
     if (groupRec == null) throw ArgumentError('Ride not found');
     const order = [
@@ -333,6 +383,12 @@ class RideEndpoint extends Endpoint {
 
   /// Marks a participant as no-show and records the reliability penalty (PS-3).
   Future<RideStateDto> reportNoShow(
+    Session session,
+    int rideGroupId,
+    String targetUserKey,
+  ) => RideLock.run(() => _reportNoShow(session, rideGroupId, targetUserKey));
+
+  Future<RideStateDto> _reportNoShow(
     Session session,
     int rideGroupId,
     String targetUserKey,
@@ -365,6 +421,15 @@ class RideEndpoint extends Endpoint {
 
   /// Submits a 1..5 star rating for the ride and updates the driver's average (PS-3).
   Future<void> rateRide(
+    Session session,
+    int rideGroupId,
+    String raterUserKey,
+    int stars,
+  ) => RideLock.run(
+    () => _rateRide(session, rideGroupId, raterUserKey, stars),
+  );
+
+  Future<void> _rateRide(
     Session session,
     int rideGroupId,
     String raterUserKey,
@@ -405,6 +470,13 @@ class RideEndpoint extends Endpoint {
     Session session,
     int rideGroupId,
     String cancelledRiderKey,
+  ) =>
+      RideLock.run(() => _cancelRider(session, rideGroupId, cancelledRiderKey));
+
+  Future<BackupOutcomeDto> _cancelRider(
+    Session session,
+    int rideGroupId,
+    String cancelledRiderKey,
   ) async {
     final sw = Stopwatch()..start();
     final groupRec = await RideGroupRecord.db.findById(session, rideGroupId);
@@ -413,9 +485,23 @@ class RideEndpoint extends Endpoint {
       session,
       where: (t) => t.rideGroupId.equals(rideGroupId),
     );
-    final leaving = members.firstWhere(
-      (m) => m.riderUserKey == cancelledRiderKey,
-    );
+    final leaving = members
+        .where((m) => m.riderUserKey == cancelledRiderKey)
+        .firstOrNull;
+    if (leaving == null || _closedStages.contains(groupRec.stage)) {
+      // Already left, or the ride is over: nothing to change.
+      final profile = await CommuterProfile.db.findFirstRow(
+        session,
+        where: (t) => t.userKey.equals(cancelledRiderKey),
+      );
+      return BackupOutcomeDto(
+        cancelledName: leaving?.riderName ?? profile?.name ?? 'Rider',
+        driverCancelled: false,
+        searchMs: 0,
+        joinedNames: const [],
+        newRide: await _buildRideState(session, groupRec),
+      );
+    }
 
     await ReliabilityEventRecord.db.insertRow(
       session,
@@ -463,11 +549,13 @@ class RideEndpoint extends Endpoint {
         kept.add(re);
       }
     }
+    final busy = await _ridersInActiveRides(session);
     final pool = candidates
         .where(
           (c) =>
               c.userId != cancelledRiderKey &&
-              !remainingKeys.contains(c.userId),
+              !remainingKeys.contains(c.userId) &&
+              !busy.contains(c.userId),
         )
         .take(30)
         .toList();
@@ -503,11 +591,146 @@ class RideEndpoint extends Endpoint {
     Session session,
     int rideGroupId,
     String riderUserKey,
-  ) async {
+  ) => RideLock.run(() async {
+    final groupRec = await RideGroupRecord.db.findById(session, rideGroupId);
+    if (groupRec == null) throw ArgumentError('Ride not found');
+    if (_closedStages.contains(groupRec.stage) ||
+        !await _claimForCancel(session, rideGroupId)) {
+      return _alreadyCancelled(session, groupRec, riderUserKey);
+    }
     final outcome = await _cancelDriver(session, rideGroupId, riderUserKey);
     final cancelled = await RideGroupRecord.db.findById(session, rideGroupId);
     if (cancelled != null) await _broadcastState(session, cancelled);
     return outcome;
+  });
+
+  /// Marks the ride cancelled only if nobody else has, in one statement, so
+  /// it holds even with more than one server instance.
+  Future<bool> _claimForCancel(Session session, int rideGroupId) async {
+    final changed = await session.db.unsafeExecute(
+      "UPDATE ride_group_record SET stage = 'cancelled' "
+      "WHERE id = $rideGroupId AND stage NOT IN ('completed', 'cancelled')",
+    );
+    return changed == 1;
+  }
+
+  /// A second cancel of the same ride: report the backup that the first
+  /// cancel already arranged instead of arranging another.
+  Future<BackupOutcomeDto> _alreadyCancelled(
+    Session session,
+    RideGroupRecord groupRec,
+    String riderUserKey,
+  ) async {
+    final driver = await CommuterProfile.db.findFirstRow(
+      session,
+      where: (t) => t.userKey.equals(groupRec.driverUserKey),
+    );
+    final now = groupRec.stage == 'completed'
+        ? null
+        : await getActiveRide(session, riderUserKey);
+    return BackupOutcomeDto(
+      cancelledName: driver?.name ?? 'Driver',
+      driverCancelled: true,
+      searchMs: 0,
+      joinedNames: const [],
+      newRide: now,
+      newDriverName: now?.driver.name,
+    );
+  }
+
+  /// Riders already seated in a car that hasn't finished.
+  Future<Set<String>> _ridersInActiveRides(
+    Session session, {
+    int? exceptRideGroupId,
+  }) async {
+    final active = await RideGroupRecord.db.find(
+      session,
+      where: (t) => t.stage.notInSet(_closedStages),
+    );
+    final ids = {
+      for (final g in active)
+        if (g.id != exceptRideGroupId) g.id!,
+    };
+    if (ids.isEmpty) return {};
+    final members = await RideMemberRecord.db.find(
+      session,
+      where: (t) => t.rideGroupId.inSet(ids),
+    );
+    return {for (final m in members) m.riderUserKey};
+  }
+
+  /// Adds [userKey] to the car that already exists for this driver offer.
+  Future<RideStateDto> _joinExistingRide(
+    Session session,
+    RideGroupRecord groupRec,
+    DriverOfferRecord offerRec,
+    String userKey,
+  ) async {
+    final members = await RideMemberRecord.db.find(
+      session,
+      where: (t) => t.rideGroupId.equals(groupRec.id!),
+      orderBy: (t) => t.pickupEta,
+    );
+    if (members.any((m) => m.riderUserKey == userKey)) {
+      return _buildRideState(session, groupRec);
+    }
+    final candidates = await _loadCandidateRiders(
+      session,
+      vehicle: offerRec.vehicle,
+      excludeUserKey: offerRec.driverUserKey,
+    );
+    final byKey = {for (final c in candidates) c.userId: c};
+    final me = byKey[userKey];
+    if (me == null) throw ArgumentError('No commute saved for $userKey');
+    final driverRel = (await MatchingAdapter.reliabilityForUser(
+      session,
+      offerRec.driverUserKey,
+    )).score;
+    final offer = MatchingAdapter.toDriverOffer(
+      offerRec,
+      reliability: driverRel,
+    );
+    final engine = MatchingAdapter.createEngine();
+    var plan = await engine.emptyPlan(offer);
+    final kept = <MatchResult>[];
+    for (final m in members) {
+      final req = byKey[m.riderUserKey];
+      if (req == null) continue;
+      final re = await engine.evaluate(offer, req, plan: plan);
+      if (re.feasible && re.plan != null) {
+        plan = re.plan!;
+        kept.add(re);
+      }
+    }
+    final mine = await engine.evaluate(offer, me, plan: plan);
+    if (!mine.feasible || mine.plan == null) {
+      throw ArgumentError('That car is full now. Pick another ride.');
+    }
+    kept.add(mine);
+    final seated = {for (final k in kept) k.rider.userId};
+    final busy = await _ridersInActiveRides(session);
+    final pool = candidates
+        .where((c) => !seated.contains(c.userId) && !busy.contains(c.userId))
+        .take(30)
+        .toList();
+    final rebuilt = await engine.formGroup(
+      offer,
+      pool,
+      startFrom: mine.plan,
+      keepMembers: kept,
+    );
+    final state = await _replaceMembersAndCosts(session, groupRec, rebuilt);
+    await AppNotificationRecord.db.insertRow(
+      session,
+      AppNotificationRecord(
+        userKey: userKey,
+        iconKey: 'check',
+        title: 'Ride confirmed',
+        body:
+            '${offerRec.driverName.split(' ').first} is lined up. ${rebuilt.standby.length} standby riders ready.',
+      ),
+    );
+    return state;
   }
 
   Future<BackupOutcomeDto> _cancelDriver(
@@ -552,7 +775,40 @@ class RideEndpoint extends Endpoint {
       );
     }
 
-    // Re-match the rider onto the best alternative driver.
+    // Move every rider in the car to the best other driver, the rider who
+    // asked first. Riders landing on the same driver share one car.
+    final members = await RideMemberRecord.db.find(
+      session,
+      where: (t) => t.rideGroupId.equals(rideGroupId),
+      orderBy: (t) => t.pickupEta,
+    );
+    final order = [
+      riderUserKey,
+      for (final m in members)
+        if (m.riderUserKey != riderUserKey) m.riderUserKey,
+    ];
+    BackupOutcomeDto? mine;
+    for (final key in order) {
+      final moved = await _rehomeRider(
+        session,
+        groupRec,
+        key,
+        driverName: driverProfile?.name ?? 'Driver',
+        stopwatch: sw,
+      );
+      mine ??= moved;
+    }
+    return mine!;
+  }
+
+  /// Finds [riderUserKey] the best other driver and seats them there.
+  Future<BackupOutcomeDto> _rehomeRider(
+    Session session,
+    RideGroupRecord groupRec,
+    String riderUserKey, {
+    required String driverName,
+    required Stopwatch stopwatch,
+  }) async {
     final otherOffers = await DriverOfferRecord.db.find(
       session,
       where: (t) =>
@@ -568,14 +824,13 @@ class RideEndpoint extends Endpoint {
       session,
       where: (t) => t.userKey.equals(riderUserKey),
     );
-    if (riderProfile == null || pref == null) {
-      return BackupOutcomeDto(
-        cancelledName: driverProfile?.name ?? 'Driver',
-        driverCancelled: true,
-        searchMs: sw.elapsedMilliseconds,
-        joinedNames: const [],
-      );
-    }
+    final none = BackupOutcomeDto(
+      cancelledName: driverName,
+      driverCancelled: true,
+      searchMs: stopwatch.elapsedMilliseconds,
+      joinedNames: const [],
+    );
+    if (riderProfile == null || pref == null) return none;
 
     final relMap = await MatchingAdapter.reliabilityMap(
       session,
@@ -596,30 +851,26 @@ class RideEndpoint extends Endpoint {
 
     final engine = MatchingAdapter.createEngine();
     final ranked = await engine.rankDriversForRider(req, offers);
-    final best = ranked.isNotEmpty && ranked.first.feasible
-        ? ranked.first
-        : null;
-    if (best == null) {
+    for (final best in ranked.where((r) => r.feasible)) {
+      final RideStateDto newRide;
+      try {
+        newRide = await confirmRide(session, riderUserKey, best.offer.id);
+      } on ArgumentError {
+        continue; // that car filled up; try the next best driver
+      }
       return BackupOutcomeDto(
-        cancelledName: driverProfile?.name ?? 'Driver',
+        cancelledName: driverName,
         driverCancelled: true,
-        searchMs: sw.elapsedMilliseconds,
+        searchMs: stopwatch.elapsedMilliseconds,
         joinedNames: const [],
+        newRide: newRide,
+        newDriverName: best.offer.name,
+        newPickupEta: best.pickupEta,
+        newMatchScore: best.score,
+        newAddedDetourSec: best.addedDetour.inSeconds,
       );
     }
-
-    final newRide = await confirmRide(session, riderUserKey, best.offer.id);
-    return BackupOutcomeDto(
-      cancelledName: driverProfile?.name ?? 'Driver',
-      driverCancelled: true,
-      searchMs: sw.elapsedMilliseconds,
-      joinedNames: const [],
-      newRide: newRide,
-      newDriverName: best.offer.name,
-      newPickupEta: best.pickupEta,
-      newMatchScore: best.score,
-      newAddedDetourSec: best.addedDetour.inSeconds,
-    );
+    return none;
   }
 
   Future<void> _finalizeCompletedRide(
